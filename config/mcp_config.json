@@ -1,0 +1,42 @@
+{
+  "mcpServers": {
+    "smart-real-estate-search": {
+      "command": "python",
+      "args": ["backend/mcp_server/server.py"],
+      "env": {
+        "AWS_REGION": "us-east-1"
+      },
+      "disabled": true,
+      "autoApprove": [
+        "search_properties",
+        "get_property_details",
+        "get_recommendations",
+        "get_market_stats",
+        "get_weather",
+        "get_crime_stats",
+        "get_area_info",
+        "get_neighborhood_report"
+      ]
+    },
+    "weather": {
+      "command": "python",
+      "args": ["-m", "mcp_weather_server"],
+      "disabled": true,
+      "autoApprove": ["get_weather", "get_air_quality"]
+    },
+    "real-estate-redfin": {
+      "url": "https://nexgendata--real-estate-mcp-server.apify.actor/mcp",
+      "headers": {
+        "Authorization": "Bearer YOUR_APIFY_TOKEN"
+      },
+      "disabled": true,
+      "autoApprove": ["search_redfin_properties", "get_property_details"]
+    },
+    "openstreetmap": {
+      "command": "uvx",
+      "args": ["osm-mcp-server"],
+      "disabled": true,
+      "autoApprove": ["geocode_address", "reverse_geocode", "search_nearby"]
+    }
+  }
+}

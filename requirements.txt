@@ -1,0 +1,15 @@
+# Core dependencies
+boto3>=1.35.0
+numpy>=1.26.0
+
+# AgentCore + Strands (new)
+bedrock-agentcore>=0.1.0
+strands-agents>=0.1.0
+strands-agents-tools>=0.1.0
+
+# MCP server (local dev — unchanged)
+fastmcp>=2.0.0
+uvicorn>=0.30.0
+
+# CDK (optional — for AgentCore L2 construct)
+# pip install @aws-cdk/aws-bedrock-agentcore-alpha

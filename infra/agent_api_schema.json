@@ -1,0 +1,122 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "Smart Real Estate Search API",
+    "version": "1.0.0",
+    "description": "API for searching real estate properties using semantic vector search"
+  },
+  "paths": {
+    "/search": {
+      "get": {
+        "operationId": "searchProperties",
+        "summary": "Search properties using natural language and filters",
+        "description": "Performs semantic vector search across property listings using Amazon S3 Vectors and Bedrock Titan embeddings",
+        "parameters": [
+          {
+            "name": "query",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "string" },
+            "description": "Natural language search query describing what the user wants. Always provide this, even if just summarizing the user request (e.g. '3 bedroom homes in Seattle under 1 million')"
+          },
+          {
+            "name": "location",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string" },
+            "description": "Filter by location (e.g. Seattle, WA)"
+          },
+          {
+            "name": "max_price",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "integer" },
+            "description": "Maximum price filter"
+          },
+          {
+            "name": "min_bedrooms",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "integer" },
+            "description": "Minimum number of bedrooms"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "integer" },
+            "description": "Maximum number of results to return"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Search results ranked by semantic similarity"
+          }
+        }
+      }
+    },
+    "/property/{propertyId}": {
+      "get": {
+        "operationId": "getPropertyDetails",
+        "summary": "Get full details for a specific property",
+        "description": "Returns all details for a property listing by its ID",
+        "parameters": [
+          {
+            "name": "propertyId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" },
+            "description": "Property ID (e.g. prop_001)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Property details"
+          }
+        }
+      }
+    },
+    "/market-stats": {
+      "get": {
+        "operationId": "getMarketStats",
+        "summary": "Get market statistics for a location",
+        "description": "Returns price analytics and listing counts for a given city or area",
+        "parameters": [
+          {
+            "name": "location",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "string" },
+            "description": "City or area name (e.g. Seattle)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Market statistics"
+          }
+        }
+      }
+    },
+    "/neighborhood-info": {
+      "get": {
+        "operationId": "getNeighborhoodInfo",
+        "summary": "Get neighborhood intelligence including crime stats, walkability, and school ratings",
+        "description": "Returns safety scores, crime statistics, walk/transit/bike scores, and school district ratings for a specific neighborhood. Use this after finding properties to provide neighborhood context.",
+        "parameters": [
+          {
+            "name": "neighborhood",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "string" },
+            "description": "Neighborhood name (e.g. Capitol Hill, Noe Valley, Downtown)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Neighborhood intelligence report with crime, walkability, and school data"
+          }
+        }
+      }
+    }
+  }
+}

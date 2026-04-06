@@ -1,0 +1,76 @@
+{
+  "Nova Pro": [
+    {
+      "query": "Find me a 3 bedroom home in Seattle under $1 million with good schools",
+      "time": 2.25,
+      "response": "1. **searchProperties**: \n   - `query`: \"3 bedroom home\"\n   - `location`: \"Seattle\"\n   - `max_price`: 1000000\n   - `min_bedrooms`: 3\n   - `limit`: 10\n\n2. **getNeighborhoodInfo**: \n   - For each property returned, call with `neighborhood` parameter to check school ratings and other relevant info.",
+      "input_tokens": 116,
+      "output_tokens": 94
+    },
+    {
+      "query": "Compare neighborhoods Capitol Hill and Noe Valley for safety and walkability",
+      "time": 0.99,
+      "response": "1. **getNeighborhoodInfo(\"Capitol Hill\")**: Retrieve safety and walkability data for Capitol Hill.\n2. **getNeighborhoodInfo(\"Noe Valley\")**: Retrieve safety and walkability data for Noe Valley.\n3. **Compare results** from both calls to provide a side-by-side comparison.",
+      "input_tokens": 113,
+      "output_tokens": 68
+    },
+    {
+      "query": "What are the most affordable family homes in San Francisco?",
+      "time": 2.68,
+      "response": "1. **searchProperties**: \n   - `query`: \"family homes\"\n   - `location`: \"San Francisco\"\n   - `max_price`: Set to a reasonable max price for affordability (e.g., $800,000)\n   - `min_bedrooms`: 3\n   - `limit`: 10\n\n2. **getMarketStats**: \n   - `location`: \"San Francisco\" \n   - To provide context on current market conditions.\n\n3. **getNeighborhoodInfo**: \n   - For top 3 neighborhoods from the search results to give detailed info on crime, weather, walkability, and schools.",
+      "input_tokens": 111,
+      "output_tokens": 139
+    },
+    {
+      "query": "Show me luxury properties with pools and smart home features",
+      "time": 2.94,
+      "response": "1. **searchProperties**: \n   - `query`: \"luxury pool smart home\"\n   - `location`: None (to start broad, can narrow down later)\n   - `max_price`: None (luxury properties can vary widely in price)\n   - `min_bedrooms`: 3 (common for luxury homes)\n   - `limit`: 10 (to start with a manageable number of results)\n\n2. If specific locations are desired later:\n   - Update `location` parameter accordingly.\n\n3. For detailed insights on selected properties:\n   - **getPropertyDetails**: \n     - `propertyId`: IDs of selected properties from the search results.",
+      "input_tokens": 110,
+      "output_tokens": 136
+    },
+    {
+      "query": "Give me market stats for Seattle and recommend the best value property",
+      "time": 2.4,
+      "response": "1. **Call `getMarketStats(location)` with `location=\"Seattle\"`** to get current market statistics.\n2. **Call `searchProperties(query=\"best value\", location=\"Seattle\", max_price=None, min_bedrooms=1, limit=1)`** to find the top recommended property.\n3. **Call `getPropertyDetails(propertyId)` with the ID of the top recommended property** to get full listing details.",
+      "input_tokens": 112,
+      "output_tokens": 94
+    }
+  ],
+  "Nova Lite": [
+    {
+      "query": "Find me a 3 bedroom home in Seattle under $1 million with good schools",
+      "time": 1.24,
+      "response": "To find a 3 bedroom home in Seattle under $1 million with good schools, I would call the following tools:\n\n1. **searchProperties**\n   - **query**: \"3 bedroom home\"\n   - **location**: \"Seattle\"\n   - **max_price**: 1000000\n   - **min_bedrooms**: 3\n   - **limit**: 10\n\n2. **getNeighborhoodInfo**\n   - **neighborhood**: neighborhoods of the top results from `searchProperties`\n\nExplanation:\n- **searchProperties** will find properties matching the criteria.\n- **getNeighborhoodInfo** will provide details on the schools and other factors for the neighborhoods of the found properties.",
+      "input_tokens": 116,
+      "output_tokens": 148
+    },
+    {
+      "query": "Compare neighborhoods Capitol Hill and Noe Valley for safety and walkability",
+      "time": 0.73,
+      "response": "To compare the neighborhoods Capitol Hill and Noe Valley for safety and walkability, I would call the following tools with the specified parameters:\n\n1. **getNeighborhoodInfo(neighborhood)** with parameters:\n   - For Capitol Hill: `getNeighborhoodInfo(\"Capitol Hill\")`\n   - For Noe Valley: `getNeighborhoodInfo(\"Noe Valley\")`\n\nThese calls will provide detailed information on crime rates, walkability, and other relevant metrics for both neighborhoods.",
+      "input_tokens": 113,
+      "output_tokens": 98
+    },
+    {
+      "query": "What are the most affordable family homes in San Francisco?",
+      "time": 1.31,
+      "response": "1. **searchProperties**:\n   - **query**: \"family homes\"\n   - **location**: \"San Francisco\"\n   - **max_price**: (not specified, will rely on sorting by price)\n   - **min_bedrooms**: 3 (assuming a family home needs at least 3 bedrooms)\n   - **limit**: 10 (to get a list of the most affordable options)\n\n2. **getPropertyDetails**:\n   - For each property ID returned by the search, to get full listing details.\n\n3. **getMarketStats**:\n   - **location**: \"San Francisco\"\n   - To understand the overall price range and affordability context.\n\n4. **getNeighborhoodInfo**:\n   - For neighborhoods of the most affordable properties found, to provide additional context on living conditions.",
+      "input_tokens": 111,
+      "output_tokens": 167
+    },
+    {
+      "query": "Show me luxury properties with pools and smart home features",
+      "time": 0.99,
+      "response": "To find luxury properties with pools and smart home features, I would:\n\n1. **searchProperties** with the following parameters:\n   - `query`: \"luxury properties with pools and smart home features\"\n   - `location`: User's preferred location (if provided)\n   - `max_price`: Set to a high value to ensure luxury properties are included\n   - `min_bedrooms`: Set to a reasonable minimum (e.g., 3)\n   - `limit`: Number of properties to display (e.g., 10)\n\n2. **getPropertyDetails** for each property ID returned from the search to get full listing details.",
+      "input_tokens": 110,
+      "output_tokens": 134
+    },
+    {
+      "query": "Give me market stats for Seattle and recommend the best value property",
+      "time": 1.86,
+      "response": "To provide market stats for Seattle and recommend the best value property, I would call the following tools:\n\n1. **getMarketStats(location=\"Seattle\")**\n   - This will provide the current market statistics for Seattle, including average prices, trends, and other relevant data.\n\n2. **searchProperties(query=\"best value\", location=\"Seattle\", max_price=[market average - 10%], min_bedrooms=2, limit=5)**\n   - Assuming the market average price is obtained from the market stats, I would set the max_price to 10% below the average to find the best value properties. The min_bedrooms parameter is set to 2 as a baseline.\n\n3. **getPropertyDetails(propertyId=[best property ID from search results])**\n   - After identifying the best value property from the search results, I would call this tool to get full details of the property.",
+      "input_tokens": 112,
+      "output_tokens": 192
+    }
+  ]
+}

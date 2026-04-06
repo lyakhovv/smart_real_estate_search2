@@ -1,0 +1,31 @@
+# AgentCore project configuration
+# Used by `agentcore dev` (local) and `agentcore deploy` (production)
+
+name: smart-real-estate-agent
+runtime: python3.12
+entrypoint: main.py
+
+# Environment variables injected into the runtime
+environment:
+  AWS_REGION: us-east-1
+  WALKSCORE_API_KEY: "${WALKSCORE_API_KEY}"
+  VECTOR_BUCKET: "${VECTOR_BUCKET}"
+  AGENTCORE_MEMORY_ID: "${AGENTCORE_MEMORY_ID}"
+
+# Memory configuration (created on first deploy)
+memory:
+  name: smart_real_estate_memory
+  description: "Session persistence and user preference learning"
+  strategies:
+    - summaryMemoryStrategy:
+        name: SessionSummarizer
+        namespaceTemplates:
+          - "/summaries/{actorId}/{sessionId}/"
+    - userPreferenceMemoryStrategy:
+        name: PreferenceLearner
+        namespaceTemplates:
+          - "/preferences/{actorId}/"
+    - semanticMemoryStrategy:
+        name: FactExtractor
+        namespaceTemplates:
+          - "/facts/{actorId}/"

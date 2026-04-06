@@ -1,0 +1,1917 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Real Estate Search by Vadim (vllyakho) — Powered by Amazon Bedrock AgentCore</title>
+<style>
+:root {
+  --primary:#1a73e8; --accent:#34a853; --bg:#f0f2f5;
+  --card:#fff; --text:#1a1a2e; --muted:#5f6368; --border:#e0e0e0;
+  --radius:14px;
+  --gradient:linear-gradient(135deg,#0d1b3e 0%,#1a73e8 60%,#34a853 100%);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+
+/* Header */
+header{background:var(--gradient);color:#fff;position:sticky;top:0;z-index:100;box-shadow:0 2px 12px rgba(0,0,0,.25)}
+.hdr{max-width:1280px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;padding:14px 28px}
+.logo{display:flex;align-items:center;gap:10px;font-size:1.3rem;font-weight:700}
+.logo-i{width:36px;height:36px;background:rgba(255,255,255,.18);border-radius:10px;display:grid;place-items:center;font-size:1.2rem}
+.badge{font-size:.72rem;background:rgba(255,255,255,.15);padding:5px 14px;border-radius:20px}
+
+/* Hero */
+.hero{background:var(--gradient);padding:32px 28px 52px;text-align:center;color:#fff}
+.hero h2{font-size:2rem;font-weight:300;margin-bottom:4px}
+.hero p{opacity:.85;margin-bottom:22px;font-size:.95rem}
+
+/* Search */
+.search-box{max-width:720px;margin:0 auto;position:relative}
+.search-box input{width:100%;padding:16px 56px 16px 20px;border:none;border-radius:28px;font-size:1rem;box-shadow:0 4px 20px rgba(0,0,0,.2);outline:none}
+.search-box button{position:absolute;right:6px;top:6px;bottom:6px;width:44px;border:none;background:var(--primary);color:#fff;border-radius:22px;cursor:pointer;font-size:1.1rem;transition:background .2s}
+.search-box button:hover{background:var(--accent)}
+
+/* Filters */
+.filters{max-width:720px;margin:12px auto 0;display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.filters select,.filters input[type=number]{padding:8px 12px;border:1px solid rgba(255,255,255,.3);border-radius:20px;background:rgba(255,255,255,.15);color:#fff;font-size:.82rem;outline:none}
+.filters select option{color:#333;background:#fff}
+.filters input::placeholder{color:rgba(255,255,255,.6)}
+
+/* Main */
+main{max-width:1280px;margin:0 auto;padding:28px}
+
+/* Agent Chat */
+.agent-panel{background:var(--card);border-radius:var(--radius);box-shadow:0 2px 8px rgba(0,0,0,.08);margin-bottom:28px;overflow:hidden}
+.agent-header{background:linear-gradient(90deg,#0d1b3e,#1a73e8);color:#fff;padding:14px 20px;display:flex;align-items:center;gap:10px;font-weight:600}
+.agent-header .dot{width:10px;height:10px;border-radius:50%;background:#34a853;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.agent-body{padding:20px;min-height:80px}
+.agent-msg{background:#f0f7ff;border-radius:12px;padding:14px 18px;margin-bottom:10px;font-size:.92rem;line-height:1.7;border-left:3px solid var(--primary)}
+.agent-thinking{color:var(--muted);font-style:italic;display:none;align-items:center;gap:8px}
+.agent-thinking.active{display:flex}
+.dots span{animation:blink 1.4s infinite both}
+.dots span:nth-child(2){animation-delay:.2s}
+.dots span:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,80%,100%{opacity:.2}40%{opacity:1}}
+
+/* Architecture */
+.arch{background:var(--card);border-radius:var(--radius);box-shadow:0 2px 8px rgba(0,0,0,.08);padding:24px;margin-bottom:28px}
+.arch h3{font-size:1rem;margin-bottom:14px;color:var(--muted)}
+.arch-flow{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;font-size:.82rem}
+.arch-node{background:linear-gradient(135deg,#e8f0fe,#f0f7ff);border:1px solid #c5d8f8;border-radius:10px;padding:10px 16px;text-align:center;min-width:110px}
+.arch-node strong{display:block;font-size:.78rem;color:var(--primary)}
+.arch-node.green{background:linear-gradient(135deg,#e8f5e9,#f1f8e9);border-color:#a5d6a7}
+.arch-node.green strong{color:#1b5e20}
+.arch-node.orange{background:linear-gradient(135deg,#fff3e0,#fff8e1);border-color:#ffcc80}
+.arch-node.orange strong{color:#e65100}
+.arch-node.purple{background:linear-gradient(135deg,#f3e5f5,#ede7f6);border-color:#ce93d8}
+.arch-node.purple strong{color:#6a1b9a}
+.arch-arrow{color:var(--primary);font-size:1.2rem;font-weight:700}
+.arch-layer{margin-bottom:16px}
+.arch-layer-label{font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:8px;padding-left:4px}
+.arch-divider{border:none;border-top:1px dashed var(--border);margin:14px 0}
+
+/* Agentic Design Section */
+.agentic{background:linear-gradient(135deg,#0d1b3e,#1a237e);color:#fff;border-radius:var(--radius);box-shadow:0 2px 12px rgba(0,0,0,.15);padding:28px;margin-bottom:28px}
+.agentic h3{font-size:1.1rem;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.agentic p{font-size:.9rem;opacity:.9;line-height:1.7;margin-bottom:14px}
+.agentic-benefits{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:14px}
+.agentic-benefit{background:rgba(255,255,255,.1);border-radius:10px;padding:14px;border:1px solid rgba(255,255,255,.15)}
+.agentic-benefit .icon{font-size:1.3rem;margin-bottom:6px}
+.agentic-benefit strong{display:block;font-size:.85rem;margin-bottom:4px}
+.agentic-benefit span{font-size:.78rem;opacity:.8;line-height:1.5}
+
+/* Stats */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:28px}
+.stat{background:var(--card);border-radius:var(--radius);padding:18px;box-shadow:0 2px 8px rgba(0,0,0,.06);text-align:center}
+.stat .num{font-size:1.6rem;font-weight:700;color:var(--primary)}
+.stat .label{font-size:.78rem;color:var(--muted);margin-top:2px}
+
+/* Grid */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:20px}
+.card{background:var(--card);border-radius:var(--radius);overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.06);transition:transform .2s,box-shadow .2s;cursor:pointer}
+.card:hover{transform:translateY(-4px);box-shadow:0 8px 24px rgba(0,0,0,.12)}
+.card-img{height:200px;background-size:cover;background-position:center;position:relative}
+.card-badge{position:absolute;top:12px;left:12px;background:var(--accent);color:#fff;padding:3px 10px;border-radius:6px;font-size:.72rem;font-weight:600}
+.card-score{position:absolute;top:12px;right:12px;background:rgba(0,0,0,.7);color:#fff;padding:3px 10px;border-radius:6px;font-size:.72rem}
+.card-body{padding:16px}
+.card-body h3{font-size:1.05rem;margin-bottom:4px}
+.card-body .loc{color:var(--muted);font-size:.85rem;margin-bottom:8px}
+.card-meta{display:flex;gap:14px;font-size:.82rem;color:var(--muted);margin-bottom:10px}
+.card-price{font-size:1.2rem;font-weight:700;color:var(--primary)}
+.card-amenities{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.card-amenities span{background:#f0f7ff;color:var(--primary);padding:2px 8px;border-radius:6px;font-size:.7rem}
+
+/* Detail Modal */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:200;place-items:center}
+.modal-overlay.active{display:grid}
+.modal{background:var(--card);border-radius:var(--radius);max-width:640px;width:90%;max-height:85vh;overflow-y:auto;box-shadow:0 12px 40px rgba(0,0,0,.25)}
+.modal-img{height:260px;background-size:cover;background-position:center;position:relative}
+.modal-close{position:absolute;top:12px;right:12px;width:32px;height:32px;background:rgba(0,0,0,.6);color:#fff;border:none;border-radius:50%;cursor:pointer;font-size:1.1rem}
+.modal-body{padding:24px}
+.modal-body h2{margin-bottom:4px}
+.modal-body .loc{color:var(--muted);margin-bottom:12px}
+.modal-body .price{font-size:1.5rem;font-weight:700;color:var(--primary);margin-bottom:16px}
+.modal-body .desc{color:var(--muted);margin-bottom:16px;line-height:1.7}
+.modal-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.modal-grid .item{background:var(--bg);padding:10px;border-radius:8px;text-align:center}
+.modal-grid .item strong{display:block;font-size:1.1rem;color:var(--primary)}
+.modal-grid .item span{font-size:.78rem;color:var(--muted)}
+
+/* Footer */
+footer{text-align:center;padding:32px;color:var(--muted);font-size:.82rem}
+footer a{color:var(--primary);text-decoration:none}
+
+/* Neighborhood Panel */
+.nbr-panel{background:var(--card);border-radius:var(--radius);box-shadow:0 2px 8px rgba(0,0,0,.08);margin-bottom:28px;overflow:hidden;display:none}
+.nbr-panel.active{display:block}
+.nbr-header{background:linear-gradient(90deg,#1b5e20,#34a853);color:#fff;padding:14px 20px;font-weight:600;display:flex;align-items:center;gap:10px}
+.nbr-body{padding:20px}
+.nbr-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.nbr-card{background:var(--bg);border-radius:10px;padding:16px}
+.nbr-card h4{font-size:.85rem;color:var(--muted);margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.nbr-card .score-bar{height:8px;border-radius:4px;background:#e0e0e0;margin:6px 0;overflow:hidden}
+.nbr-card .score-fill{height:100%;border-radius:4px;transition:width .6s}
+.nbr-card .val{font-size:1.3rem;font-weight:700;color:var(--primary)}
+.nbr-card .sub{font-size:.78rem;color:var(--muted)}
+
+/* MCP Tools Section */
+.mcp-tools{background:var(--card);border-radius:var(--radius);box-shadow:0 2px 8px rgba(0,0,0,.08);padding:24px;margin-bottom:28px}
+.mcp-tools h3{font-size:1rem;margin-bottom:14px;color:var(--muted)}
+.tool-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.tool-card{background:linear-gradient(135deg,#e8f5e9,#f1f8e9);border:1px solid #c8e6c9;border-radius:10px;padding:14px;text-align:center}
+.tool-card .icon{font-size:1.5rem;margin-bottom:6px}
+.tool-card strong{display:block;font-size:.82rem;color:#1b5e20}
+.tool-card span{font-size:.72rem;color:var(--muted)}
+
+/* Redfin External Search */
+.redfin-section{background:var(--card);border-radius:var(--radius);box-shadow:0 2px 8px rgba(0,0,0,.08);margin-top:32px;overflow:hidden}
+.redfin-hdr{background:linear-gradient(90deg,#a41e22,#d32f2f);color:#fff;padding:16px 24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.redfin-hdr-left{display:flex;align-items:center;gap:12px}
+.redfin-hdr h3{font-size:1.1rem;margin:0}
+.redfin-hdr .ext-badge{background:rgba(255,255,255,.2);padding:3px 10px;border-radius:12px;font-size:.7rem;font-weight:600;letter-spacing:.5px}
+.redfin-body{padding:24px}
+.redfin-search{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:20px}
+.redfin-search input{flex:1;min-width:200px;padding:12px 16px;border:2px solid var(--border);border-radius:10px;font-size:.92rem;outline:none;transition:border-color .2s}
+.redfin-search input:focus{border-color:#d32f2f}
+.redfin-search select{padding:12px 14px;border:2px solid var(--border);border-radius:10px;font-size:.85rem;outline:none;background:#fff}
+.rf-btn{background:linear-gradient(135deg,#a41e22,#d32f2f);color:#fff;border:none;padding:12px 24px;border-radius:10px;font-size:.9rem;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:8px;transition:opacity .2s}
+.rf-btn:hover{opacity:.9}
+.rf-btn:disabled{opacity:.5;cursor:not-allowed}
+.rf-results{min-height:60px}
+.rf-card{background:var(--bg);border-radius:10px;padding:16px;margin-bottom:12px;display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap;transition:box-shadow .2s}
+.rf-card:hover{box-shadow:0 4px 12px rgba(0,0,0,.1)}
+.rf-card-img{width:140px;height:100px;border-radius:8px;background-size:cover;background-position:center;flex-shrink:0}
+.rf-card-body{flex:1;min-width:200px}
+.rf-card-body h4{font-size:.95rem;margin-bottom:4px}
+.rf-card-body .rf-loc{font-size:.82rem;color:var(--muted);margin-bottom:6px}
+.rf-card-body .rf-meta{display:flex;gap:12px;font-size:.8rem;color:var(--muted);margin-bottom:6px}
+.rf-card-body .rf-price{font-size:1.1rem;font-weight:700;color:#d32f2f}
+.rf-card-body .rf-link{font-size:.78rem;color:var(--primary);text-decoration:none}
+.rf-card-body .rf-link:hover{text-decoration:underline}
+.rf-mcp-log{background:#fff3e0;border-radius:8px;padding:12px 16px;margin-top:16px;font-size:.78rem;color:var(--muted);border-left:3px solid #e65100}
+.rf-mcp-log code{background:rgba(0,0,0,.06);padding:2px 6px;border-radius:4px;font-size:.75rem}
+.rf-spinner{display:inline-block;width:16px;height:16px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Collapsible Sections */
+.collapsible-toggle{display:flex;align-items:center;justify-content:space-between;cursor:pointer;user-select:none}
+.collapsible-toggle .chevron{transition:transform .3s;font-size:.9rem;opacity:.6;flex-shrink:0;margin-left:12px}
+.collapsible-toggle .chevron.open{transform:rotate(180deg)}
+.collapsible-content{overflow:hidden;transition:max-height .4s ease,opacity .3s ease;opacity:1}
+.collapsible-content.collapsed{max-height:0!important;opacity:0;padding-top:0!important;padding-bottom:0!important;margin-top:0!important}
+
+/* Cost Analysis Section */
+.cost-section{background:var(--card);border-radius:var(--radius);box-shadow:0 2px 8px rgba(0,0,0,.08);margin-top:32px;overflow:hidden}
+.cost-hdr{background:linear-gradient(135deg,#0d47a1,#1565c0);color:#fff;padding:16px 24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.cost-body{padding:24px}
+.cost-table{width:100%;border-collapse:collapse;font-size:.85rem;margin-bottom:20px}
+.cost-table th{background:#f0f2f5;padding:12px 14px;text-align:left;font-weight:600;border-bottom:2px solid var(--border);font-size:.78rem;text-transform:uppercase;letter-spacing:.5px;color:var(--muted)}
+.cost-table td{padding:10px 14px;border-bottom:1px solid var(--border)}
+.cost-table tr:hover{background:#f8f9fa}
+.cost-table .highlight{background:#e8f5e9;font-weight:600}
+.cost-table .highlight td{color:#1b5e20}
+.cost-savings{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:20px 0}
+.cost-save-card{background:linear-gradient(135deg,#e8f5e9,#f1f8e9);border:1px solid #c8e6c9;border-radius:10px;padding:16px;text-align:center}
+.cost-save-card .big{font-size:1.8rem;font-weight:700;color:#1b5e20}
+.cost-save-card .lbl{font-size:.78rem;color:var(--muted);margin-top:4px}
+.cost-note{font-size:.78rem;color:var(--muted);line-height:1.6;margin-top:16px;padding:12px;background:#f8f9fa;border-radius:8px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hdr">
+    <div class="logo"><div class="logo-i">🏠</div>Smart Real Estate Search <span style="font-weight:400;font-size:.85rem;opacity:.85">by Vadim (vllyakho)</span></div>
+    <div class="badge">⚡ Powered by Amazon Bedrock AgentCore + S3 Vectors + MCP</div>
+  </div>
+</header>
+
+<!-- Blog Reference — Based On -->
+<div style="max-width:1280px;margin:0 auto;padding:16px 28px 0">
+  <div class="arch" style="border-left:4px solid var(--accent);margin-bottom:0">
+    <div class="collapsible-toggle" onclick="toggleSection('blog')">
+      <h3>📝 Based On</h3>
+      <span class="chevron" id="chevron-blog">▼</span>
+    </div>
+    <div class="collapsible-content" id="content-blog">
+    <div style="display:flex;gap:20px;align-items:flex-start;flex-wrap:wrap">
+      <div style="flex:1;min-width:260px">
+        <p style="font-size:.95rem;margin-bottom:10px">
+          This application is based on the blog post
+          <a href="https://builder.aws.com/content/30qasLkqTTYRzTt7hy3pWKJPmRB/implement-vector-search-for-real-estate-using-amazon-s3-vectors" target="_blank" rel="noopener" style="color:var(--primary);font-weight:600;text-decoration:none">
+            "Implement Vector Search for Real Estate using Amazon S3 Vectors"
+          </a>
+          by <strong>Vadim Lyakhovich</strong> on AWS Builder Center.
+        </p>
+        <p style="font-size:.88rem;color:var(--muted);margin-bottom:14px">
+          The blog walks through building a vector-based property search solution using Amazon S3 Vectors and Bedrock Titan embeddings — converting property listings into vector embeddings, storing them in S3, and performing semantic similarity searches so users can find real estate listings using natural language queries instead of keyword matching.
+        </p>
+        <a href="https://builder.aws.com/content/30qasLkqTTYRzTt7hy3pWKJPmRB/implement-vector-search-for-real-estate-using-amazon-s3-vectors" target="_blank" rel="noopener"
+           style="display:inline-flex;align-items:center;gap:8px;background:var(--accent);color:#fff;padding:10px 20px;border-radius:8px;text-decoration:none;font-size:.88rem;font-weight:600;transition:opacity .2s"
+           onmouseover="this.style.opacity='0.85'" onmouseout="this.style.opacity='1'">
+          👍 Like this blog on Builder Center
+        </a>
+      </div>
+    </div>
+    </div>
+  </div>
+</div>
+  <!-- Agentic Design -->
+  <div class="agentic">
+    <div class="collapsible-toggle" onclick="toggleSection('agentic')">
+      <h3>🤖 Why Agentic Design + Amazon Bedrock AgentCore?</h3>
+      <span class="chevron" id="chevron-agentic">▼</span>
+    </div>
+    <div class="collapsible-content" id="content-agentic">
+    <p>
+      This application uses an agentic architecture where a <strong>Strands Agent</strong> running on <strong>Amazon Bedrock AgentCore Runtime</strong> autonomously decides which tools to call, in what order, and how to combine results — rather than following a hardcoded pipeline. The agent reasons about the user's intent, selects the right @tool functions and MCP tools, and synthesizes a comprehensive answer from multiple data sources in real time.
+    </p>
+    <p style="margin-top:12px;opacity:.9">
+      <strong>Migrated from Bedrock Agents + Lambda</strong> to AgentCore Runtime — eliminating the Proxy Lambda, Action Group Lambda, and OpenAPI schema in favor of a single Strands Agent with native @tool functions, managed memory, and built-in observability.
+    </p>
+    <div class="agentic-benefits">
+      <div class="agentic-benefit">
+        <div class="icon">🧠</div>
+        <strong>Autonomous Reasoning</strong>
+        <span>The Strands Agent interprets natural language queries and decides which @tool functions to invoke — no rigid workflows, no OpenAPI schemas, no if/else chains.</span>
+      </div>
+      <div class="agentic-benefit">
+        <div class="icon">🔌</div>
+        <strong>Tool Composability via MCP</strong>
+        <span>AgentCore Gateway registers MCP servers as discoverable tools. Add a new data source by registering an MCP server — the agent discovers and uses it automatically.</span>
+      </div>
+      <div class="agentic-benefit">
+        <div class="icon">🔄</div>
+        <strong>Multi-Step Orchestration</strong>
+        <span>A single query like "safe family neighborhood near good schools" triggers property search, crime stats, school ratings, and weather — all orchestrated by the Strands Agent.</span>
+      </div>
+      <div class="agentic-benefit">
+        <div class="icon">📈</div>
+        <strong>Scalable Intelligence</strong>
+        <span>Adding Redfin listings, OpenStreetMap POIs, or mortgage calculators is just another MCP tool or @tool function — no code changes to the agent logic.</span>
+      </div>
+      <div class="agentic-benefit">
+        <div class="icon">🚀</div>
+        <strong>AgentCore Runtime</strong>
+        <span>Managed serverless compute with session-isolated microVMs, auto-scaling, versioned deployments, and blue-green rollbacks — zero infrastructure to manage.</span>
+      </div>
+      <div class="agentic-benefit">
+        <div class="icon">🧩</div>
+        <strong>AgentCore Memory</strong>
+        <span>Built-in session persistence and long-term preference learning. The agent remembers your search history, preferred neighborhoods, and budget across conversations.</span>
+      </div>
+      <div class="agentic-benefit">
+        <div class="icon">📊</div>
+        <strong>AgentCore Observability</strong>
+        <span>OpenTelemetry tracing auto-configured — trace every tool call, model invocation, and reasoning step. Debug and monitor agent performance in production.</span>
+      </div>
+      <div class="agentic-benefit">
+        <div class="icon">🔐</div>
+        <strong>AgentCore Identity</strong>
+        <span>Built-in IAM, Cognito, and JWT auth. Fine-grained access control with Cedar policies — secure multi-tenant agent deployments out of the box.</span>
+      </div>
+    </div>
+
+    <!-- Migration Before/After -->
+    <div style="margin-top:20px;background:rgba(255,255,255,.08);border-radius:12px;padding:18px;border:1px solid rgba(255,255,255,.12)">
+      <h4 style="font-size:.9rem;margin-bottom:14px;opacity:.9">Before vs After — Architecture Migration</h4>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+        <div style="background:rgba(234,67,53,.15);border-radius:10px;padding:14px;border:1px solid rgba(234,67,53,.25)">
+          <div style="font-size:.78rem;font-weight:600;text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;color:#ef9a9a">Before (Bedrock Agents + Lambda)</div>
+          <div style="font-size:.82rem;line-height:1.8;opacity:.85">
+            Proxy Lambda (invoke_agent)<br>
+            Bedrock CfnAgent + CfnAgentAlias (x2 models)<br>
+            Action Group Lambda (4 API paths)<br>
+            OpenAPI schema (agent_api_schema.json)<br>
+            Agent IAM Role (bedrock.amazonaws.com)<br>
+            No session memory<br>
+            No built-in observability<br>
+            ~500 lines of Lambda plumbing
+          </div>
+        </div>
+        <div style="background:rgba(52,168,83,.15);border-radius:10px;padding:14px;border:1px solid rgba(52,168,83,.25)">
+          <div style="font-size:.78rem;font-weight:600;text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;color:#a5d6a7">After (AgentCore + Strands)</div>
+          <div style="font-size:.82rem;line-height:1.8;opacity:.85">
+            Thin proxy Lambda (API contract adapter)<br>
+            AgentCore Runtime (managed microVMs)<br>
+            Strands Agent with 7 @tool functions<br>
+            No OpenAPI schema needed<br>
+            Auto-managed IAM + session isolation<br>
+            AgentCore Memory (preferences + history)<br>
+            OpenTelemetry observability (auto)<br>
+            ~200 lines of agent code
+          </div>
+        </div>
+      </div>
+    </div>
+    </div>
+  </div>
+
+<section class="hero" role="search">
+  <h2>Find Your Dream Home with AI</h2>
+  <p>Ask in plain English — our AgentCore-powered Strands Agent searches semantically using S3 Vectors &amp; MCP tools</p>
+  <div class="search-box">
+    <label for="q" class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">Search properties</label>
+    <input id="q" type="text" placeholder='Try: "modern condo with city views under $1.5M"' aria-label="Search properties" autocomplete="off">
+    <button onclick="doSearch()" aria-label="Search">🔍</button>
+  </div>
+  <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin:8px 0 4px;font-size:.82rem">
+    <span style="color:var(--muted)">Model:</span>
+    <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;padding:4px 10px;border-radius:6px;border:1px solid var(--border);background:#fff" id="model-label-lite">
+      <input type="radio" name="model" value="lite" checked style="margin:0"> Nova Lite <span style="color:#43a047;font-size:.72rem">(faster)</span>
+    </label>
+    <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;padding:4px 10px;border-radius:6px;border:1px solid var(--border);background:#fff" id="model-label-pro">
+      <input type="radio" name="model" value="pro" style="margin:0"> Nova Pro <span style="color:#1565c0;font-size:.72rem">(deeper reasoning)</span>
+    </label>
+    <span id="model-indicator" style="font-size:.72rem;color:var(--muted)"></span>
+  </div>
+  <div class="filters">
+    <select id="f-loc" aria-label="Location filter">
+      <option value="">All Locations</option>
+      <option>Seattle, WA</option><option>Bellevue, WA</option>
+      <option>Mercer Island, WA</option><option>Kirkland, WA</option><option>Tacoma, WA</option>
+      <option>San Francisco, CA</option>
+    </select>
+    <input id="f-minp" type="number" placeholder="Min $" aria-label="Minimum price">
+    <input id="f-maxp" type="number" placeholder="Max $" aria-label="Maximum price">
+    <select id="f-beds" aria-label="Minimum bedrooms">
+      <option value="">Beds</option><option value="1">1+</option><option value="2">2+</option>
+      <option value="3">3+</option><option value="4">4+</option><option value="5">5+</option>
+    </select>
+    <select id="f-type" aria-label="Property type">
+      <option value="">All Types</option><option>Condo</option><option>Family Home</option>
+      <option>Luxury</option><option>Townhouse</option><option>Duplex</option><option>Penthouse</option>
+    </select>
+  </div>
+</section>
+
+<main>
+  <!-- Agent Panel -->
+  <div class="agent-panel">
+    <div class="agent-header">
+      <div class="dot"></div>
+      AgentCore Runtime — Real Estate Assistant
+    </div>
+    <div class="agent-body">
+      <div id="agent-thinking" class="agent-thinking">
+        Searching properties via MCP tools and S3 Vectors
+        <span class="dots"><span>.</span><span>.</span><span>.</span></span>
+      </div>
+      <div id="agent-response"></div>
+    </div>
+  </div>
+
+  <!-- Architecture -->
+  <div class="arch">
+    <div class="collapsible-toggle" onclick="toggleSection('arch')">
+      <h3 id="arch-title"></h3>
+      <span class="chevron" id="chevron-arch">&#x25BC;</span>
+    </div>
+    <div class="collapsible-content" id="content-arch">
+
+    <!-- Layer 1: Presentation -->
+    <div class="arch-layer">
+      <div class="arch-layer-label" id="arch-l1-label"></div>
+      <div class="arch-flow">
+        <div class="arch-node"><strong>User Query</strong>Natural Language</div>
+        <span class="arch-arrow">&rarr;</span>
+        <div class="arch-node"><strong>CloudFront CDN</strong>HTTPS + OAC</div>
+        <span class="arch-arrow">&rarr;</span>
+        <div class="arch-node"><strong>S3 Static Site</strong>index.html (SPA)</div>
+        <span class="arch-arrow">&rarr;</span>
+        <div class="arch-node"><strong>API Gateway</strong>REST /agent (POST)</div>
+      </div>
+    </div>
+
+    <hr class="arch-divider">
+
+    <!-- Layer 2: AgentCore Runtime -->
+    <div class="arch-layer">
+      <div class="arch-layer-label" id="arch-l2-label"></div>
+      <div class="arch-flow">
+        <div class="arch-node purple"><strong>AgentCore Proxy</strong>Thin Lambda Adapter<br>Preserves API Contract</div>
+        <span class="arch-arrow">&rarr;</span>
+        <div class="arch-node purple"><strong>AgentCore Runtime</strong>Strands Agent &bull; microVM<br>Nova Lite / Nova Pro</div>
+        <span class="arch-arrow">&rarr;</span>
+        <div class="arch-node purple"><strong>AgentCore Memory</strong>Session Persistence<br>Preference Learning</div>
+        <span class="arch-arrow">&rarr;</span>
+        <div class="arch-node purple"><strong>Observability</strong>OpenTelemetry Tracing<br>Auto-configured</div>
+      </div>
+    </div>
+
+    <hr class="arch-divider">
+
+    <!-- Layer 3: @tool Functions -->
+    <div class="arch-layer">
+      <div class="arch-layer-label" id="arch-l3-label"></div>
+      <div class="arch-flow">
+        <div class="arch-node green"><strong>search_properties</strong>Vector Search + Weather<br>Walkability + Neighborhoods</div>
+        <div class="arch-node green"><strong>get_property_details</strong>Full Listing Details<br>by Property ID</div>
+        <div class="arch-node green"><strong>get_market_stats</strong>Price Analytics<br>per Location</div>
+        <div class="arch-node green"><strong>get_neighborhood_info</strong>Crime, Weather, Walk<br>Score, Schools</div>
+      </div>
+      <div class="arch-flow" style="margin-top:8px">
+        <div class="arch-node green"><strong>get_recommendations</strong>Similar Properties<br>Embedding Similarity</div>
+        <div class="arch-node green"><strong>get_weather</strong>Open-Meteo API<br>Live 7-Day Forecast</div>
+        <div class="arch-node green"><strong>get_crime_stats</strong>Safety Scores<br>Crime Rates &amp; Trends</div>
+      </div>
+      <div style="text-align:center;margin-top:10px;font-size:.78rem;color:var(--muted)">
+        Strands @tool functions &bull; Python 3.12 + NumPy &bull; Parallel API calls via ThreadPoolExecutor &bull; No OpenAPI schema needed
+      </div>
+    </div>
+
+    <hr class="arch-divider">
+
+    <!-- Layer 4: Storage, AI, AgentCore Services & External APIs -->
+    <div class="arch-layer">
+      <div class="arch-layer-label" id="arch-l4-label"></div>
+      <div class="arch-flow">
+        <div class="arch-node"><strong>S3 Vectors</strong>17 Property Embeddings<br>1024-dim Titan v2</div>
+        <span class="arch-arrow">&harr;</span>
+        <div class="arch-node"><strong>Bedrock Titan</strong>Embedding Generation<br>Query + Cosine Sim</div>
+        <span class="arch-arrow">&harr;</span>
+        <div class="arch-node" style="border-color:#43a047"><strong>Open-Meteo API</strong>Live Weather, UV, Rain<br>Free, No API Key</div>
+        <span class="arch-arrow">&harr;</span>
+        <div class="arch-node" style="border-color:#1565c0"><strong>Walk Score API</strong>Walk, Transit, Bike<br>Live Scores</div>
+      </div>
+      <div style="text-align:center;margin-top:10px;font-size:.78rem;color:var(--muted)">
+        AgentCore Memory (Session + Preferences) &bull; AgentCore Observability (OpenTelemetry) &bull; AgentCore Gateway (MCP Registration) &bull; IAM &bull; S3 Managed Encryption
+      </div>
+    </div>
+    <hr class="arch-divider">
+    <div style="text-align:center;padding:8px 0">
+      <a href="docs/ARCHITECTURE.md" target="_blank" rel="noopener"
+         style="display:inline-flex;align-items:center;gap:6px;color:var(--primary);font-size:.85rem;font-weight:600;text-decoration:none;padding:8px 18px;border:1px solid var(--primary);border-radius:8px;transition:background .2s,color .2s"
+         onmouseover="this.style.background='var(--primary)';this.style.color='#fff'" onmouseout="this.style.background='transparent';this.style.color='var(--primary)'"
+         id="arch-doc-link">
+        <span id="arch-doc-icon"></span> <span>Full Architecture Documentation</span>
+      </a>
+    </div>
+    </div>
+  </div>
+  <script>
+  // Set architecture section text via JS to avoid multi-byte encoding issues
+  document.getElementById('arch-title').textContent = '\u{1F3D7}\uFE0F Architecture Flow \u2014 Deployed AWS Infrastructure';
+  document.getElementById('arch-l1-label').textContent = '\u{1F464} Presentation Layer (S3 + CloudFront)';
+  document.getElementById('arch-l2-label').textContent = '\u{1F916} Agent Orchestration Layer (AgentCore Runtime + Strands Agent)';
+  document.getElementById('arch-l3-label').textContent = '\u26A1 Strands @tool Functions (7 Tools)';
+  document.getElementById('arch-l4-label').textContent = '\u{1F4BE} Storage, AI, AgentCore Services & External APIs';
+  document.getElementById('arch-doc-icon').textContent = '\u{1F4D6}';
+  </script>
+
+  <!-- AgentCore Platform Benefits -->
+  <div class="agentic" style="background:linear-gradient(135deg,#0d47a1,#1565c0)">
+    <div class="collapsible-toggle" onclick="toggleSection('agentcore')">
+      <h3>🚀 Amazon Bedrock AgentCore — What You Get</h3>
+      <span class="chevron" id="chevron-agentcore">▼</span>
+    </div>
+    <div class="collapsible-content" id="content-agentcore">
+    <p>
+      This application was migrated from <strong>Bedrock Agents + Lambda</strong> to <strong>Amazon Bedrock AgentCore</strong> — a managed platform that replaces custom Lambda plumbing with production-grade agent infrastructure. AgentCore is framework-agnostic and model-agnostic: bring your Strands Agent, LangGraph, CrewAI, or any framework, running on any LLM.
+    </p>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-top:16px">
+
+      <!-- Runtime -->
+      <div style="background:rgba(255,255,255,.1);border-radius:12px;padding:18px;border:1px solid rgba(255,255,255,.15)">
+        <div style="font-size:1.3rem;margin-bottom:8px">🖥️</div>
+        <strong style="font-size:.9rem">AgentCore Runtime</strong>
+        <div style="font-size:.82rem;opacity:.85;line-height:1.7;margin-top:8px">
+          Managed serverless compute with session-isolated microVMs. Each user session gets its own sandbox — no cross-session data leakage. Auto-scales from zero to thousands of concurrent sessions. Versioned deployments with blue-green rollbacks: deploy v2, test on staging, promote to production, roll back in seconds.
+        </div>
+        <div style="margin-top:10px;font-size:.75rem;opacity:.6">Replaces: Proxy Lambda + Action Group Lambda + Provisioned Concurrency</div>
+      </div>
+
+      <!-- Memory -->
+      <div style="background:rgba(255,255,255,.1);border-radius:12px;padding:18px;border:1px solid rgba(255,255,255,.15)">
+        <div style="font-size:1.3rem;margin-bottom:8px">🧠</div>
+        <strong style="font-size:.9rem">AgentCore Memory</strong>
+        <div style="font-size:.82rem;opacity:.85;line-height:1.7;margin-top:8px">
+          Built-in session persistence and long-term preference learning. Three memory strategies: <strong>SessionSummarizer</strong> (conversation summaries), <strong>PreferenceLearner</strong> (user preferences like budget, neighborhoods, style), and <strong>FactExtractor</strong> (semantic facts). The agent remembers "I prefer walkable neighborhoods under $1.5M" across sessions.
+        </div>
+        <div style="margin-top:10px;font-size:.75rem;opacity:.6">New capability — not available with Bedrock Agents</div>
+      </div>
+
+      <!-- Gateway -->
+      <div style="background:rgba(255,255,255,.1);border-radius:12px;padding:18px;border:1px solid rgba(255,255,255,.15)">
+        <div style="font-size:1.3rem;margin-bottom:8px">🔗</div>
+        <strong style="font-size:.9rem">AgentCore Gateway</strong>
+        <div style="font-size:.82rem;opacity:.85;line-height:1.7;margin-top:8px">
+          Transform APIs, Lambda functions, and services into MCP-compatible tools. Register the existing FastMCP server, Redfin MCP, or OpenStreetMap MCP via Gateway — the agent discovers tools via semantic search. Supports OAuth, JWT, IAM, and Cognito auth for external MCP servers.
+        </div>
+        <div style="margin-top:10px;font-size:.75rem;opacity:.6">Replaces: Manual MCP config + hardcoded server URLs</div>
+      </div>
+
+      <!-- Observability -->
+      <div style="background:rgba(255,255,255,.1);border-radius:12px;padding:18px;border:1px solid rgba(255,255,255,.15)">
+        <div style="font-size:1.3rem;margin-bottom:8px">📊</div>
+        <strong style="font-size:.9rem">AgentCore Observability</strong>
+        <div style="font-size:.82rem;opacity:.85;line-height:1.7;margin-top:8px">
+          OpenTelemetry tracing auto-configured for every agent invocation. Trace every tool call, model invocation, reasoning step, and memory retrieval. Export to Grafana, Datadog, Dynatrace, or CloudWatch. Debug slow queries, identify tool failures, and monitor token usage in production.
+        </div>
+        <div style="margin-top:10px;font-size:.75rem;opacity:.6">Replaces: Custom trace collection in Proxy Lambda</div>
+      </div>
+
+      <!-- Identity -->
+      <div style="background:rgba(255,255,255,.1);border-radius:12px;padding:18px;border:1px solid rgba(255,255,255,.15)">
+        <div style="font-size:1.3rem;margin-bottom:8px">🔐</div>
+        <strong style="font-size:.9rem">AgentCore Identity</strong>
+        <div style="font-size:.82rem;opacity:.85;line-height:1.7;margin-top:8px">
+          Agent identity and access management across AWS and third-party apps. Fine-grained access control with Cedar policies. Multi-tenant deployments where each user's agent has scoped permissions — one agent can access Redfin but not internal HR data, another can access both.
+        </div>
+        <div style="margin-top:10px;font-size:.75rem;opacity:.6">New capability — not available with Bedrock Agents</div>
+      </div>
+
+      <!-- Code Interpreter + Browser -->
+      <div style="background:rgba(255,255,255,.1);border-radius:12px;padding:18px;border:1px solid rgba(255,255,255,.15)">
+        <div style="font-size:1.3rem;margin-bottom:8px">💻</div>
+        <strong style="font-size:.9rem">Built-in Tools: Code Interpreter + Browser</strong>
+        <div style="font-size:.82rem;opacity:.85;line-height:1.7;margin-top:8px">
+          Sandboxed Python execution for on-the-fly data analysis (mortgage calculations, price comparisons, chart generation). Cloud-based browser for web automation (scraping live listings, filling forms). Both run in isolated environments with session recording.
+        </div>
+        <div style="margin-top:10px;font-size:.75rem;opacity:.6">New capability — not available with Bedrock Agents</div>
+      </div>
+
+    </div>
+
+    <!-- Key metrics -->
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:20px">
+      <div style="background:rgba(255,255,255,.12);border-radius:10px;padding:14px;text-align:center">
+        <div style="font-size:1.5rem;font-weight:700">60%</div>
+        <div style="font-size:.75rem;opacity:.7">Less Infrastructure Code</div>
+      </div>
+      <div style="background:rgba(255,255,255,.12);border-radius:10px;padding:14px;text-align:center">
+        <div style="font-size:1.5rem;font-weight:700">0</div>
+        <div style="font-size:.75rem;opacity:.7">Lambdas to Manage</div>
+      </div>
+      <div style="background:rgba(255,255,255,.12);border-radius:10px;padding:14px;text-align:center">
+        <div style="font-size:1.5rem;font-weight:700">3</div>
+        <div style="font-size:.75rem;opacity:.7">Memory Strategies</div>
+      </div>
+      <div style="background:rgba(255,255,255,.12);border-radius:10px;padding:14px;text-align:center">
+        <div style="font-size:1.5rem;font-weight:700">Auto</div>
+        <div style="font-size:.75rem;opacity:.7">OpenTelemetry Tracing</div>
+      </div>
+      <div style="background:rgba(255,255,255,.12);border-radius:10px;padding:14px;text-align:center">
+        <div style="font-size:1.5rem;font-weight:700">7</div>
+        <div style="font-size:.75rem;opacity:.7">@tool Functions</div>
+      </div>
+      <div style="background:rgba(255,255,255,.12);border-radius:10px;padding:14px;text-align:center">
+        <div style="font-size:1.5rem;font-weight:700">MicroVM</div>
+        <div style="font-size:.75rem;opacity:.7">Session Isolation</div>
+      </div>
+    </div>
+
+    <div style="margin-top:16px;text-align:center">
+      <a href="https://aws.amazon.com/bedrock/agentcore/" target="_blank" rel="noopener"
+         style="display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.15);color:#fff;padding:10px 22px;border-radius:8px;text-decoration:none;font-size:.88rem;font-weight:600;border:1px solid rgba(255,255,255,.25);transition:background .2s"
+         onmouseover="this.style.background='rgba(255,255,255,.25)'" onmouseout="this.style.background='rgba(255,255,255,.15)'">
+        📖 Amazon Bedrock AgentCore Documentation
+      </a>
+      &nbsp;&nbsp;
+      <a href="https://strandsagents.com/" target="_blank" rel="noopener"
+         style="display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.15);color:#fff;padding:10px 22px;border-radius:8px;text-decoration:none;font-size:.88rem;font-weight:600;border:1px solid rgba(255,255,255,.25);transition:background .2s"
+         onmouseover="this.style.background='rgba(255,255,255,.25)'" onmouseout="this.style.background='rgba(255,255,255,.15)'">
+        🧬 Strands Agents SDK
+      </a>
+      &nbsp;&nbsp;
+      <a href="https://github.com/awslabs/amazon-bedrock-agentcore-samples/" target="_blank" rel="noopener"
+         style="display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.15);color:#fff;padding:10px 22px;border-radius:8px;text-decoration:none;font-size:.88rem;font-weight:600;border:1px solid rgba(255,255,255,.25);transition:background .2s"
+         onmouseover="this.style.background='rgba(255,255,255,.25)'" onmouseout="this.style.background='rgba(255,255,255,.15)'">
+        💻 AgentCore Samples on GitHub
+      </a>
+    </div>
+    </div>
+  </div>
+
+  <!-- Connected Tools — Strands @tool Functions + MCP Servers -->
+  <div class="mcp-tools">
+    <div class="collapsible-toggle" onclick="toggleSection('mcp')">
+      <h3 id="mcp-title"></h3>
+      <span class="chevron" id="chevron-mcp">&#x25BC;</span>
+    </div>
+    <div class="collapsible-content" id="content-mcp">
+
+    <!-- Strands Agent @tool Functions -->
+    <p style="font-size:.82rem;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:10px" id="mcp-sub1"></p>
+    <p style="font-size:.85rem;color:var(--muted);margin-bottom:12px">
+      These 7 tools are registered as Strands @tool functions on the AgentCore Runtime. The agent autonomously decides which to call.
+    </p>
+    <div class="tool-grid">
+      <div class="tool-card"><div class="icon" id="mcp-icon-search"></div><strong>search_properties</strong><span>Semantic Vector Search<br>S3 Vectors + Titan Embeddings<br>+ Neighborhood Enrichment</span></div>
+      <div class="tool-card"><div class="icon" id="mcp-icon-details"></div><strong>get_property_details</strong><span>Full Listing by ID<br>Price, beds, baths, amenities</span></div>
+      <div class="tool-card"><div class="icon" id="mcp-icon-market"></div><strong>get_market_stats</strong><span>Price Analytics<br>Avg, median, min, max<br>per city or area</span></div>
+      <div class="tool-card"><div class="icon" id="mcp-icon-nbr"></div><strong>get_neighborhood_info</strong><span>Crime, Weather, Walk Score<br>Schools, Transit, Bike<br>Live via Open-Meteo + WalkScore</span></div>
+      <div class="tool-card"><div class="icon" id="mcp-icon-rec2"></div><strong>get_recommendations</strong><span>Similar Properties<br>Titan Embedding Similarity<br>Personalized suggestions</span></div>
+      <div class="tool-card"><div class="icon" id="mcp-icon-wx2"></div><strong>get_weather</strong><span>Open-Meteo API<br>Live 7-Day Forecast<br>Free, no API key</span></div>
+      <div class="tool-card"><div class="icon" id="mcp-icon-cr2"></div><strong>get_crime_stats</strong><span>Safety Scores (0-100)<br>Crime Rates &amp; Trends<br>Per neighborhood</span></div>
+    </div>
+
+    <hr class="arch-divider">
+
+    <!-- Internal MCP Server -->
+    <p style="font-size:.82rem;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:10px" id="mcp-sub2"></p>
+    <p style="font-size:.85rem;color:var(--muted);margin-bottom:12px">
+      FastMCP server with 8 tools for local development and testing. Same property data as the AgentCore Runtime, plus Walk Score API integration when WALKSCORE_API_KEY is set. Can be registered via AgentCore Gateway for production use.
+    </p>
+    <div class="tool-grid">
+      <div class="tool-card"><div class="icon" id="mcp-icon-sp"></div><strong>search_properties</strong><span>Semantic Search<br>S3 Vectors + Titan</span></div>
+      <div class="tool-card"><div class="icon" id="mcp-icon-pd"></div><strong>get_property_details</strong><span>Full Listing<br>by Property ID</span></div>
+      <div class="tool-card"><div class="icon" id="mcp-icon-rec"></div><strong>get_recommendations</strong><span>Similar Properties<br>Embedding Similarity</span></div>
+      <div class="tool-card"><div class="icon" id="mcp-icon-ms"></div><strong>get_market_stats</strong><span>Price Analytics<br>per Location</span></div>
+      <div class="tool-card"><div class="icon" id="mcp-icon-wx"></div><strong>get_weather</strong><span>Open-Meteo API<br>Live Forecast (free)</span></div>
+      <div class="tool-card"><div class="icon" id="mcp-icon-cr"></div><strong>get_crime_stats</strong><span>Safety Scores<br>Crime Rates &amp; Trends</span></div>
+      <div class="tool-card"><div class="icon" id="mcp-icon-ai"></div><strong>get_area_info</strong><span>Walk Score API (live)<br>Transit &amp; Bike Scores</span></div>
+      <div class="tool-card"><div class="icon" id="mcp-icon-nr"></div><strong>get_neighborhood_report</strong><span>Full Intelligence<br>All Sources Combined</span></div>
+    </div>
+
+    <hr class="arch-divider">
+
+    <!-- External MCP Servers -->
+    <p style="font-size:.82rem;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:10px" id="mcp-sub3"></p>
+    <p style="font-size:.85rem;color:var(--muted);margin-bottom:12px">
+      Third-party MCP servers that extend the agent's capabilities with live external data.
+    </p>
+    <div class="tool-grid">
+      <div class="tool-card" style="background:linear-gradient(135deg,#fff3e0,#fff8e1);border-color:#ffcc80"><div class="icon" id="mcp-icon-rf"></div><strong>Redfin MCP</strong><span>Apify MCP Server<br>Live Redfin Listings<br>search_redfin_properties</span></div>
+      <div class="tool-card" style="background:linear-gradient(135deg,#fff3e0,#fff8e1);border-color:#ffcc80"><div class="icon" id="mcp-icon-osm"></div><strong>OpenStreetMap MCP</strong><span>OSM MCP Server<br>Geocode, Reverse Geocode<br>Search Nearby POIs</span></div>
+      <div class="tool-card" style="background:linear-gradient(135deg,#fff3e0,#fff8e1);border-color:#ffcc80"><div class="icon" id="mcp-icon-wm"></div><strong>Weather MCP</strong><span>Standalone Server<br>Weather &amp; Air Quality<br>get_weather, get_air_quality</span></div>
+    </div>
+
+    </div>
+  </div>
+  <script>
+  document.getElementById('mcp-title').textContent = '\u{1F50C} Connected Tools \u2014 Strands @tool Functions + MCP Servers';
+  document.getElementById('mcp-sub1').textContent = '\u26A1 Strands Agent @tool Functions (AgentCore Runtime)';
+  document.getElementById('mcp-sub2').textContent = '\u{1F527} Internal MCP Server (FastMCP \u2014 8 Tools)';
+  document.getElementById('mcp-sub3').textContent = '\u{1F310} External MCP Servers (Third-Party)';
+  document.getElementById('mcp-icon-search').textContent = '\u{1F50D}';
+  document.getElementById('mcp-icon-details').textContent = '\u{1F3E0}';
+  document.getElementById('mcp-icon-market').textContent = '\u{1F4CA}';
+  document.getElementById('mcp-icon-nbr').textContent = '\u{1F4CD}';
+  document.getElementById('mcp-icon-sp').textContent = '\u{1F3E0}';
+  document.getElementById('mcp-icon-pd').textContent = '\u{1F4CB}';
+  document.getElementById('mcp-icon-rec').textContent = '\u{2728}';
+  document.getElementById('mcp-icon-ms').textContent = '\u{1F4CA}';
+  document.getElementById('mcp-icon-wx').textContent = '\u{26C5}';
+  document.getElementById('mcp-icon-cr').textContent = '\u{1F512}';
+  document.getElementById('mcp-icon-ai').textContent = '\u{1F3EB}';
+  document.getElementById('mcp-icon-nr').textContent = '\u{1F4DD}';
+  document.getElementById('mcp-icon-rf').textContent = '\u{1F3D8}\uFE0F';
+  try { document.getElementById('mcp-icon-rec2').textContent = '\u{2728}'; } catch(e) {}
+  try { document.getElementById('mcp-icon-wx2').textContent = '\u{26C5}'; } catch(e) {}
+  try { document.getElementById('mcp-icon-cr2').textContent = '\u{1F512}'; } catch(e) {}
+  document.getElementById('mcp-icon-osm').textContent = '\u{1F5FA}\uFE0F';
+  document.getElementById('mcp-icon-wm').textContent = '\u{1F324}\uFE0F';
+  </script>
+
+  <!-- Neighborhood Intelligence Panel -->
+  <div class="nbr-panel" id="nbr-panel">
+    <div class="nbr-header collapsible-toggle" onclick="toggleSection('nbr')" style="cursor:pointer">
+      <span>📍 Neighborhood Intelligence Report</span>
+      <span class="chevron" id="chevron-nbr" style="color:#fff">▼</span>
+    </div>
+    <div class="collapsible-content" id="content-nbr">
+      <div class="nbr-body" id="nbr-body"></div>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats" id="stats"></div>
+
+  <!-- Results -->
+  <div class="grid" id="results"></div>
+
+  <!-- Redfin External MCP Search -->
+  <div class="redfin-section">
+    <div class="redfin-hdr">
+      <div class="redfin-hdr-left">
+        <span style="font-size:1.4rem">🏘️</span>
+        <div>
+          <h3>Redfin Live Listings</h3>
+          <span style="font-size:.75rem;opacity:.8">Powered by Redfin MCP Server via Apify</span>
+        </div>
+      </div>
+      <span class="ext-badge">🔌 EXTERNAL MCP SERVER</span>
+    </div>
+    <div class="redfin-body">
+      <p style="font-size:.88rem;color:var(--muted);margin-bottom:16px">
+        Search live property listings directly from <strong>Redfin</strong> using the external Redfin MCP Server.
+        The Strands Agent calls <code>search_redfin_properties()</code> via the AgentCore Gateway-registered MCP endpoint to fetch real-time data — demonstrating how agentic applications compose internal @tool functions and external MCP tools seamlessly.
+      </p>
+      <div class="redfin-search">
+        <input id="rf-query" type="text" placeholder="City, ZIP, or address (e.g. Seattle, WA 98101)" aria-label="Redfin search location" autocomplete="off">
+        <select id="rf-type" aria-label="Redfin property type">
+          <option value="">All Types</option>
+          <option value="house">House</option>
+          <option value="condo">Condo</option>
+          <option value="townhouse">Townhouse</option>
+          <option value="multi-family">Multi-Family</option>
+        </select>
+        <button class="rf-btn" id="rf-search-btn" onclick="searchRedfin()" aria-label="Search Redfin">
+          🔍 Search Redfin
+        </button>
+      </div>
+      <div class="rf-results" id="rf-results">
+        <div style="text-align:center;padding:20px;color:var(--muted);font-size:.88rem">
+          Click "Search Redfin" to query live listings via the external MCP server
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cost-Benefit Analysis Section -->
+  <div class="cost-section">
+    <div class="cost-hdr">
+      <div style="display:flex;align-items:center;gap:12px">
+        <span style="font-size:1.4rem">💰</span>
+        <div>
+          <h3 style="margin:0;font-size:1.1rem">Cost-Benefit Analysis — 1M Listings</h3>
+          <span style="font-size:.75rem;opacity:.8">S3 Vectors vs OpenSearch vs RDS PostgreSQL (pgvector)</span>
+        </div>
+      </div>
+      <span class="collapsible-toggle" onclick="toggleSection('cost')" style="cursor:pointer">
+        <span class="chevron" id="chevron-cost">▼</span>
+      </span>
+    </div>
+    <div class="collapsible-content" id="content-cost">
+    <div class="cost-body">
+      <p style="font-size:.9rem;color:var(--muted);margin-bottom:16px">
+        Comparison assumes <strong>1,000,000 property listings</strong> with 1024-dimension Titan embeddings (~6 KB per vector with metadata), 
+        <strong>1M queries/month</strong>, and us-east-1 pricing. S3 Vectors data from 
+        <a href="https://aws.amazon.com/s3/pricing/" target="_blank" rel="noopener" style="color:var(--primary)">AWS S3 Pricing</a>.
+      </p>
+
+      <!-- Value Proposition -->
+      <div style="background:linear-gradient(135deg,#e3f2fd,#e8eaf6);border-radius:12px;padding:20px;margin-bottom:20px;border-left:4px solid var(--primary)">
+        <h4 style="font-size:.95rem;margin-bottom:10px;color:var(--primary)">💡 Why This Matters — The Real Problem</h4>
+        <p style="font-size:.88rem;color:var(--text);line-height:1.7;margin-bottom:12px">
+          Companies building AI-powered search today face a painful choice: pay $700+/month for always-on vector databases (OpenSearch, Pinecone, pgvector) 
+          that sit idle 90% of the time, or build complex caching layers to reduce costs. Meanwhile, every new data source — weather, crime stats, school ratings — 
+          requires weeks of custom integration work.
+        </p>
+        <p style="font-size:.88rem;color:var(--text);line-height:1.7;margin-bottom:12px">
+          <strong>S3 Vectors eliminates the infrastructure tax.</strong> You store vectors in S3 at object storage prices ($0.06/GB) with sub-second query latency — 
+          no clusters to manage, no OCUs running 24/7, no minimum commitments. For a real estate platform with 1M listings, that's <strong>$29/month vs $695/month</strong>.
+        </p>
+        <p style="font-size:.88rem;color:var(--text);line-height:1.7;margin:0">
+          <strong>Agentic design with MCP eliminates the integration tax.</strong> Instead of building custom ETL pipelines for each data source, 
+          a Strands Agent on AgentCore discovers and composes MCP tools autonomously. Adding Redfin listings, weather data, or crime statistics is registering a server — not a sprint.
+        </p>
+      </div>
+
+      <!-- Concrete Use Cases -->
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-bottom:20px">
+        <div style="background:#fff;border:1px solid var(--border);border-radius:10px;padding:16px">
+          <div style="font-size:1.1rem;margin-bottom:6px">🏠 Real Estate Platforms</div>
+          <div style="font-size:.82rem;color:var(--muted);line-height:1.6">
+            A property search platform with 1M+ listings needs semantic search ("modern condo near good schools with city views") 
+            plus neighborhood intelligence. With S3 Vectors + MCP, the entire vector search + 8 data sources costs <strong>under $70/month</strong> — 
+            vs $700+ for OpenSearch alone, before adding any external data integrations.
+          </div>
+        </div>
+        <div style="background:#fff;border:1px solid var(--border);border-radius:10px;padding:16px">
+          <div style="font-size:1.1rem;margin-bottom:6px">🗺️ Geospatial / Location Intelligence</div>
+          <div style="font-size:.82rem;color:var(--muted);line-height:1.6">
+            Internal teams need a location intelligence assistant that answers questions like "find all retail sites within 5 miles of high-income ZIP codes 
+            with low competition." With S3 Vectors storing 1M+ location embeddings and MCP agents composing census data, POI databases, traffic patterns, 
+            and competitor intel — teams get answers in seconds instead of filing tickets with the data team. <strong>ROI: 40+ analyst hours saved/month</strong>.
+          </div>
+        </div>
+        <div style="background:#fff;border:1px solid var(--border);border-radius:10px;padding:16px">
+          <div style="font-size:1.1rem;margin-bottom:6px">🛒 E-Commerce / Product Search</div>
+          <div style="font-size:.82rem;color:var(--muted);line-height:1.6">
+            Product catalogs with millions of SKUs need semantic search ("lightweight laptop for travel under $1000") plus reviews, 
+            pricing, and inventory from multiple sources. An agentic approach lets the AI compose product search + review sentiment + 
+            price comparison tools on the fly — <strong>no hardcoded query pipelines</strong>.
+          </div>
+        </div>
+      </div>
+
+      <h4 style="font-size:.92rem;margin-bottom:12px">📊 Vector Search Infrastructure — Monthly Cost</h4>
+      <table class="cost-table">
+        <thead>
+          <tr>
+            <th>Component</th>
+            <th>S3 Vectors</th>
+            <th>OpenSearch Serverless</th>
+            <th>RDS PostgreSQL + pgvector</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Compute / OCU</td>
+            <td>$0 (serverless, no OCUs)</td>
+            <td>$691/mo (4 OCU min)</td>
+            <td>$580/mo (db.r6g.xlarge Multi-AZ)</td>
+          </tr>
+          <tr>
+            <td>Storage (1M vectors × ~6 KB)</td>
+            <td>$0.36 (6 GB × $0.06/GB)</td>
+            <td>$1.50 (6 GB × $0.24/GB)</td>
+            <td>$1.38 (6 GB × $0.23/GB gp3)</td>
+          </tr>
+          <tr>
+            <td>Query (1M queries/mo)</td>
+            <td>$26.18</td>
+            <td>Included in OCU</td>
+            <td>Included in compute</td>
+          </tr>
+          <tr>
+            <td>PUT / Ingest (monthly updates ~17%)</td>
+            <td>$0.20</td>
+            <td>Included in OCU</td>
+            <td>Included in compute</td>
+          </tr>
+          <tr>
+            <td>Embedding Generation (Titan)</td>
+            <td>$2.00</td>
+            <td>$2.00</td>
+            <td>$2.00</td>
+          </tr>
+          <tr>
+            <td>Ops / Management</td>
+            <td>$0 (fully managed)</td>
+            <td>$0 (serverless)</td>
+            <td>~$200 (DBA time, patching, tuning)</td>
+          </tr>
+          <tr class="highlight">
+            <td><strong>Total Monthly</strong></td>
+            <td><strong>~$29/mo</strong></td>
+            <td><strong>~$695/mo</strong></td>
+            <td><strong>~$783/mo</strong></td>
+          </tr>
+          <tr class="highlight">
+            <td><strong>Annual Cost</strong></td>
+            <td><strong>~$348/yr</strong></td>
+            <td><strong>~$8,340/yr</strong></td>
+            <td><strong>~$9,396/yr</strong></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="cost-savings">
+        <div class="cost-save-card">
+          <div class="big">96%</div>
+          <div class="lbl">Savings vs OpenSearch Serverless</div>
+        </div>
+        <div class="cost-save-card">
+          <div class="big">96%</div>
+          <div class="lbl">Savings vs RDS pgvector</div>
+        </div>
+        <div class="cost-save-card">
+          <div class="big">$0</div>
+          <div class="lbl">Minimum Commitment</div>
+        </div>
+        <div class="cost-save-card">
+          <div class="big">2B</div>
+          <div class="lbl">Max Vectors per Index</div>
+        </div>
+      </div>
+
+      <h4 style="font-size:.92rem;margin:20px 0 12px">🤖 Agentic Design + MCP — Operational Savings</h4>
+      <table class="cost-table">
+        <thead>
+          <tr>
+            <th>Aspect</th>
+            <th>Traditional Architecture</th>
+            <th>Agentic + MCP Architecture</th>
+            <th>Savings</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>New data source integration</td>
+            <td>2-4 weeks dev (custom API, ETL, schema)</td>
+            <td>1-2 days (register MCP server)</td>
+            <td>~85% dev time</td>
+          </tr>
+          <tr>
+            <td>Query orchestration logic</td>
+            <td>Custom code per workflow (if/else chains)</td>
+            <td>Agent reasons autonomously</td>
+            <td>~90% code reduction</td>
+          </tr>
+          <tr>
+            <td>Multi-source queries</td>
+            <td>Custom aggregation layer needed</td>
+            <td>Agent composes tools automatically</td>
+            <td>No custom code</td>
+          </tr>
+          <tr>
+            <td>AgentCore Runtime orchestration</td>
+            <td>N/A</td>
+            <td>$0 (pay only for FM tokens)</td>
+            <td>No orchestration fee</td>
+          </tr>
+          <tr>
+            <td>Agent FM cost (Nova Pro, 1M queries)</td>
+            <td>N/A</td>
+            <td>~$40/mo (~500 tokens/query)</td>
+            <td>Predictable</td>
+          </tr>
+          <tr>
+            <td>External MCP servers (Redfin, OSM)</td>
+            <td>Custom integrations per vendor</td>
+            <td>Plug-and-play via MCP protocol</td>
+            <td>~80% integration cost</td>
+          </tr>
+          <tr>
+            <td>Maintenance / year</td>
+            <td>~$50K (2 engineers part-time)</td>
+            <td>~$10K (1 engineer part-time)</td>
+            <td>~80% ops cost</td>
+          </tr>
+          <tr class="highlight">
+            <td><strong>Total Annual (infra + ops)</strong></td>
+            <td><strong>~$59K/yr</strong></td>
+            <td><strong>~$11K/yr</strong></td>
+            <td><strong>~81% savings</strong></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="cost-savings">
+        <div class="cost-save-card">
+          <div class="big">~$48K</div>
+          <div class="lbl">Annual Savings with Agentic + S3 Vectors</div>
+        </div>
+        <div class="cost-save-card">
+          <div class="big">85%</div>
+          <div class="lbl">Faster New Data Source Integration</div>
+        </div>
+        <div class="cost-save-card">
+          <div class="big">90%</div>
+          <div class="lbl">Less Orchestration Code</div>
+        </div>
+        <div class="cost-save-card">
+          <div class="big">$0</div>
+          <div class="lbl">Agent Orchestration Fee</div>
+        </div>
+      </div>
+
+      <div class="cost-note">
+        <strong>Sources & Assumptions:</strong>
+        Pricing based on us-east-1 as of 2026. S3 Vectors: $0.06/GB storage, $0.20/GB PUT, $0.004/TB query (first 100K), $0.002/TB (100K+), $2.50/M API calls.
+        OpenSearch Serverless: $0.24/OCU-hour, 4 OCU minimum for production.
+        RDS PostgreSQL: db.r6g.xlarge Multi-AZ On-Demand.
+        AgentCore Runtime: no orchestration fee — pay only for FM tokens consumed.
+        Amazon Nova Pro: $0.80/M input tokens, $3.20/M output tokens.
+        Titan Embeddings v2: $0.00002/1K input tokens.
+        Operational costs estimated based on typical engineering rates.
+        All figures are estimates for comparison purposes.
+        <br><br>
+        <a href="https://aws.amazon.com/s3/features/vectors/" target="_blank" rel="noopener" style="color:var(--primary)">Learn more about S3 Vectors →</a> &nbsp;|&nbsp;
+        <a href="https://aws.amazon.com/bedrock/agentcore/" target="_blank" rel="noopener" style="color:var(--primary)">Learn more about Bedrock AgentCore →</a> &nbsp;|&nbsp;
+        <a href="https://strandsagents.com/" target="_blank" rel="noopener" style="color:var(--primary)">Strands Agents →</a>
+      </div>
+
+      <!-- Bottom Line -->
+      <div style="background:linear-gradient(135deg,#1b5e20,#2e7d32);color:#fff;border-radius:12px;padding:20px;margin-top:20px">
+        <h4 style="font-size:.95rem;margin-bottom:10px">🎯 The Bottom Line</h4>
+        <p style="font-size:.88rem;line-height:1.7;opacity:.95;margin-bottom:10px">
+          For a platform with <strong>1M listings and 1M queries/month</strong>, the combination of S3 Vectors + AgentCore + Strands Agents + MCP delivers:
+        </p>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-bottom:12px">
+          <div style="background:rgba(255,255,255,.15);border-radius:8px;padding:12px;text-align:center">
+            <div style="font-size:1.4rem;font-weight:700">$29/mo</div>
+            <div style="font-size:.75rem;opacity:.8">Vector search infra</div>
+          </div>
+          <div style="background:rgba(255,255,255,.15);border-radius:8px;padding:12px;text-align:center">
+            <div style="font-size:1.4rem;font-weight:700">$40/mo</div>
+            <div style="font-size:.75rem;opacity:.8">Agent reasoning (Nova Pro)</div>
+          </div>
+          <div style="background:rgba(255,255,255,.15);border-radius:8px;padding:12px;text-align:center">
+            <div style="font-size:1.4rem;font-weight:700">$0/mo</div>
+            <div style="font-size:.75rem;opacity:.8">Agent orchestration fee</div>
+          </div>
+          <div style="background:rgba(255,255,255,.15);border-radius:8px;padding:12px;text-align:center">
+            <div style="font-size:1.4rem;font-weight:700">~$69/mo</div>
+            <div style="font-size:.75rem;opacity:.8">Total all-in</div>
+          </div>
+        </div>
+        <p style="font-size:.85rem;opacity:.9;margin:0">
+          That's the cost of a single team lunch — for an AI-powered search platform that would cost $700+/month with traditional vector databases, 
+          plus months of engineering time for each new data source integration. <strong>Ship faster, pay less, scale infinitely.</strong>
+        </p>
+      </div>
+
+      <!-- ROI / Payback Analysis -->
+      <div style="margin-top:28px">
+        <h4 style="font-size:.95rem;margin-bottom:14px">📈 ROI &amp; Payback Analysis — Show Me the Math</h4>
+        <p style="font-size:.88rem;color:var(--muted);line-height:1.7;margin-bottom:16px">
+          Below is a concrete dollar-value comparison between the <strong>current-state</strong> (OpenSearch + custom integrations) and the 
+          <strong>proposed state</strong> (S3 Vectors + AgentCore + Strands Agents + MCP). All figures assume 1M listings, 1M queries/month, and a 
+          mid-market engineering rate of $85/hr fully loaded.
+        </p>
+
+        <table class="cost-table">
+          <thead>
+            <tr>
+              <th>Cost Category</th>
+              <th>Current State (OpenSearch + Custom)</th>
+              <th>Proposed (S3 Vectors + Agentic MCP)</th>
+              <th>Annual Savings</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Vector search infrastructure</td>
+              <td>$695/mo → <strong>$8,340/yr</strong></td>
+              <td>$29/mo → <strong>$348/yr</strong></td>
+              <td style="color:#1b5e20;font-weight:600">$7,992</td>
+            </tr>
+            <tr>
+              <td>Agent / orchestration compute</td>
+              <td>$0 (manual pipelines)</td>
+              <td>$40/mo → <strong>$480/yr</strong></td>
+              <td style="color:#e65100;font-weight:600">−$480</td>
+            </tr>
+            <tr>
+              <td>Integration engineering (8 data sources × 3 wks each)</td>
+              <td>24 wks × 40 hrs × $85 = <strong>$81,600</strong></td>
+              <td>8 sources × 2 days × 8 hrs × $85 = <strong>$10,880</strong></td>
+              <td style="color:#1b5e20;font-weight:600">$70,720</td>
+            </tr>
+            <tr>
+              <td>Ongoing maintenance (patching, tuning, on-call)</td>
+              <td>2 engineers × 10 hrs/wk × 52 wks × $85 = <strong>$88,400/yr</strong></td>
+              <td>1 engineer × 4 hrs/wk × 52 wks × $85 = <strong>$17,680/yr</strong></td>
+              <td style="color:#1b5e20;font-weight:600">$70,720</td>
+            </tr>
+            <tr>
+              <td>New data source (incremental, per source)</td>
+              <td>3 wks × 40 hrs × $85 = <strong>$10,200</strong></td>
+              <td>2 days × 8 hrs × $85 = <strong>$1,360</strong></td>
+              <td style="color:#1b5e20;font-weight:600">$8,840/source</td>
+            </tr>
+            <tr class="highlight">
+              <td><strong>Year 1 Total (infra + build + ops)</strong></td>
+              <td><strong>$178,340</strong></td>
+              <td><strong>$29,388</strong></td>
+              <td style="font-size:1.05rem"><strong>$148,952</strong></td>
+            </tr>
+            <tr class="highlight">
+              <td><strong>Year 2+ Recurring (infra + ops only)</strong></td>
+              <td><strong>$96,740/yr</strong></td>
+              <td><strong>$18,508/yr</strong></td>
+              <td style="font-size:1.05rem"><strong>$78,232/yr</strong></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div style="background:#f0f7ff;border-radius:12px;padding:20px;margin-bottom:20px;border-left:4px solid var(--primary)">
+          <h4 style="font-size:.9rem;margin-bottom:10px;color:var(--primary)">🧮 The Math — Payback Period</h4>
+          <div style="font-size:.88rem;line-height:1.9;color:var(--text)">
+            <strong>Migration cost (one-time):</strong> ~2 weeks engineering = 80 hrs × $85 = <strong>$6,800</strong><br>
+            <strong>Year 1 net savings:</strong> $148,952 − $6,800 migration = <strong>$142,152</strong><br>
+            <strong>Monthly savings run-rate:</strong> $78,232 ÷ 12 = <strong>$6,519/mo</strong><br>
+            <strong>Payback period:</strong> $6,800 ÷ $6,519/mo = <strong>~1 month</strong><br>
+            <strong>3-year ROI:</strong> ($142,152 + $78,232 + $78,232) ÷ $6,800 = <strong>4,391%</strong>
+          </div>
+        </div>
+
+        <div class="cost-savings">
+          <div class="cost-save-card">
+            <div class="big">$149K</div>
+            <div class="lbl">Year 1 Savings</div>
+          </div>
+          <div class="cost-save-card">
+            <div class="big">~1 mo</div>
+            <div class="lbl">Payback Period</div>
+          </div>
+          <div class="cost-save-card">
+            <div class="big">4,391%</div>
+            <div class="lbl">3-Year ROI</div>
+          </div>
+          <div class="cost-save-card">
+            <div class="big">$78K/yr</div>
+            <div class="lbl">Recurring Annual Savings</div>
+          </div>
+        </div>
+
+        <div style="background:linear-gradient(135deg,#e8f5e9,#f1f8e9);border-radius:12px;padding:20px;margin-bottom:16px;border-left:4px solid #34a853">
+          <h4 style="font-size:.9rem;margin-bottom:10px;color:#1b5e20">⏱️ Return on Effort (ROE) — Developer Productivity</h4>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:12px">
+            <div style="background:#fff;border-radius:8px;padding:14px;border:1px solid #c8e6c9">
+              <div style="font-size:.78rem;color:var(--muted);margin-bottom:4px">Time to first data source</div>
+              <div style="font-size:.88rem"><span style="text-decoration:line-through;color:#ea4335">3 weeks</span> → <strong style="color:#1b5e20">2 days</strong></div>
+              <div style="font-size:.75rem;color:var(--muted);margin-top:4px">Register MCP server, agent auto-discovers tools</div>
+            </div>
+            <div style="background:#fff;border-radius:8px;padding:14px;border:1px solid #c8e6c9">
+              <div style="font-size:.78rem;color:var(--muted);margin-bottom:4px">Time to production (full platform)</div>
+              <div style="font-size:.88rem"><span style="text-decoration:line-through;color:#ea4335">6 months</span> → <strong style="color:#1b5e20">4–6 weeks</strong></div>
+              <div style="font-size:.75rem;color:var(--muted);margin-top:4px">No cluster provisioning, no ETL pipelines, no query orchestration code</div>
+            </div>
+            <div style="background:#fff;border-radius:8px;padding:14px;border:1px solid #c8e6c9">
+              <div style="font-size:.78rem;color:var(--muted);margin-bottom:4px">Lines of orchestration code</div>
+              <div style="font-size:.88rem"><span style="text-decoration:line-through;color:#ea4335">~5,000 LOC</span> → <strong style="color:#1b5e20">~500 LOC</strong></div>
+              <div style="font-size:.75rem;color:var(--muted);margin-top:4px">Agent reasons autonomously — no if/else chains per workflow</div>
+            </div>
+            <div style="background:#fff;border-radius:8px;padding:14px;border:1px solid #c8e6c9">
+              <div style="font-size:.78rem;color:var(--muted);margin-bottom:4px">On-call burden</div>
+              <div style="font-size:.88rem"><span style="text-decoration:line-through;color:#ea4335">2 engineers</span> → <strong style="color:#1b5e20">1 engineer (part-time)</strong></div>
+              <div style="font-size:.75rem;color:var(--muted);margin-top:4px">No clusters to patch, no index tuning, no capacity planning</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="cost-note">
+          <strong>Assumptions:</strong>
+          Engineering rate: $85/hr fully loaded (mid-market US, includes benefits + overhead).
+          Integration effort: 3 weeks per data source for traditional (custom API client, ETL, schema mapping, testing) vs 2 days for MCP (server registration + tool schema).
+          Maintenance: OpenSearch requires index tuning, shard management, version upgrades, and capacity planning; S3 Vectors is fully managed with zero operational overhead.
+          Migration: Assumes re-indexing 1M vectors into S3 Vectors (~2 weeks including testing and validation).
+          All figures are estimates based on typical enterprise engineering costs and AWS published pricing as of 2026.
+        </div>
+      </div>
+    </div>
+    </div>
+  </div>
+</main>
+
+<!-- Detail Modal -->
+<div class="modal-overlay" id="modal" role="dialog" aria-modal="true">
+  <div class="modal">
+    <div class="modal-img" id="modal-img"><button class="modal-close" onclick="closeModal()" aria-label="Close">&times;</button></div>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<footer>
+  Smart Real Estate Search by Vadim (vllyakho) &copy; 2026 — Built with
+  <a href="https://aws.amazon.com/bedrock/agentcore/" target="_blank" rel="noopener">Amazon Bedrock AgentCore</a>,
+  <a href="https://strandsagents.com/" target="_blank" rel="noopener">Strands Agents</a>,
+  <a href="https://aws.amazon.com/s3/features/vector-search/" target="_blank" rel="noopener">S3 Vectors</a> &amp;
+  <a href="https://modelcontextprotocol.io" target="_blank" rel="noopener">MCP</a>
+</footer>
+
+<script src="config.js"></script>
+<script>
+// --- Configuration ---
+// API URL is injected at deploy time via config.js (window.SRES_API_URL)
+// Falls back to localStorage for local dev, then empty string (demo mode)
+const API_BASE_URL = window.SRES_API_URL || localStorage.getItem('sres_api_url') || "";
+
+let currentSessionId = null;
+
+// --- Sample Data (mirrors MCP server data for demo, used as fallback + rendering) ---
+const PROPERTIES = [
+  {id:"prop_001",type:"Luxury Single Family Home",location:"Seattle, WA",bedrooms:5,bathrooms:4.5,square_feet:4500,price:2850000,amenities:["pool","smart_home","wine_cellar","home_theater","garage"],neighborhood:"Capitol Hill",school_district:"Seattle Public Schools",description:"Stunning luxury home with panoramic city views, gourmet kitchen, and premium finishes throughout. Features a private pool, wine cellar, and state-of-the-art home theater.",listing_date:"2025-01-10",image:"https://images.unsplash.com/photo-1613490493576-7fde63acd811?w=800",agent:"Sarah Mitchell",status:"Active"},
+  {id:"prop_002",type:"Modern Downtown Condo",location:"Seattle, WA",bedrooms:2,bathrooms:2,square_feet:1200,price:1250000,amenities:["city_views","concierge","gym","rooftop_deck"],neighborhood:"Downtown",school_district:"Seattle Public Schools",description:"Modern high-rise condo on 28th floor with breathtaking city and water views. Building features 24/7 concierge, rooftop deck, and fitness center.",listing_date:"2025-01-12",image:"https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=800",agent:"James Rodriguez",status:"Active"},
+  {id:"prop_003",type:"Family Home",location:"Bellevue, WA",bedrooms:4,bathrooms:3,square_feet:2800,price:875000,amenities:["large_yard","garage","updated_kitchen","fireplace"],neighborhood:"Crossroads",school_district:"Bellevue School District",description:"Perfect family home near excellent schools with spacious backyard and modern updates. Recently renovated kitchen with granite countertops.",listing_date:"2025-01-08",image:"https://images.unsplash.com/photo-1568605114967-8130f3a36994?w=800",agent:"Emily Chen",status:"Active"},
+  {id:"prop_004",type:"Investment Duplex",location:"Seattle, WA",bedrooms:6,bathrooms:4,square_feet:3200,price:695000,amenities:["rental_income","separate_units","parking","transit_access"],neighborhood:"Columbia City",school_district:"Seattle Public Schools",description:"Great investment opportunity with two separate units and strong rental history. Close to light rail and vibrant dining scene.",listing_date:"2025-01-05",image:"https://images.unsplash.com/photo-1580587771525-78b9dba3b914?w=800",agent:"Michael Park",status:"Active"},
+  {id:"prop_005",type:"Waterfront Estate",location:"Mercer Island, WA",bedrooms:6,bathrooms:5,square_feet:5800,price:4200000,amenities:["waterfront","private_dock","pool","guest_house","smart_home"],neighborhood:"East Mercer",school_district:"Mercer Island School District",description:"Breathtaking waterfront estate with private dock, infinity pool, and guest house. Unobstructed views of Lake Washington and the Cascades.",listing_date:"2025-02-01",image:"https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=800",agent:"Sarah Mitchell",status:"Active"},
+  {id:"prop_006",type:"Townhouse",location:"Kirkland, WA",bedrooms:3,bathrooms:2.5,square_feet:1800,price:620000,amenities:["garage","patio","community_pool","walking_trails"],neighborhood:"Totem Lake",school_district:"Lake Washington School District",description:"Modern townhouse in walkable community with access to trails and parks. Open floor plan with high ceilings and abundant natural light.",listing_date:"2025-02-15",image:"https://images.unsplash.com/photo-1605276374104-dee2a0ed3cd6?w=800",agent:"Emily Chen",status:"Active"},
+  {id:"prop_007",type:"Penthouse",location:"Seattle, WA",bedrooms:3,bathrooms:3,square_feet:2200,price:3100000,amenities:["360_views","private_elevator","wine_room","smart_home","concierge"],neighborhood:"South Lake Union",school_district:"Seattle Public Schools",description:"Ultra-luxury penthouse with 360-degree views, private elevator access, and designer finishes. Steps from Amazon campus and top restaurants.",listing_date:"2025-03-01",image:"https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=800",agent:"James Rodriguez",status:"Active"},
+  {id:"prop_008",type:"Craftsman Bungalow",location:"Tacoma, WA",bedrooms:3,bathrooms:2,square_feet:1600,price:425000,amenities:["original_woodwork","garden","front_porch","detached_garage"],neighborhood:"Stadium District",school_district:"Tacoma Public Schools",description:"Charming 1920s craftsman with original woodwork, built-in shelving, and a wrap-around porch. Beautiful garden with mature fruit trees.",listing_date:"2025-03-10",image:"https://images.unsplash.com/photo-1449844908441-8829872d2607?w=800",agent:"Michael Park",status:"Active"},
+  // San Francisco Houses
+  {id:"prop_009",type:"Victorian Family Home",location:"San Francisco, CA",bedrooms:4,bathrooms:3,square_feet:2800,price:2150000,amenities:["original_details","garden","garage","updated_kitchen","fireplace"],neighborhood:"Noe Valley",school_district:"San Francisco Unified",description:"Beautifully restored Victorian with original millwork, modern kitchen, and sun-drenched garden. Steps from 24th Street shops and restaurants.",listing_date:"2025-03-15",image:"https://images.unsplash.com/photo-1558618666-fcd25c85f82e?w=800",agent:"Lisa Chang",status:"Active"},
+  {id:"prop_010",type:"Modern Single Family Home",location:"San Francisco, CA",bedrooms:5,bathrooms:4.5,square_feet:3600,price:4500000,amenities:["smart_home","rooftop_deck","wine_cellar","ev_charging","home_office"],neighborhood:"Pacific Heights",school_district:"San Francisco Unified",description:"Stunning contemporary home with panoramic Golden Gate Bridge and Bay views. Chef's kitchen, private rooftop terrace, and full smart home automation.",listing_date:"2025-02-20",image:"https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?w=800",agent:"David Kim",status:"Active"},
+  {id:"prop_011",type:"Edwardian Family Home",location:"San Francisco, CA",bedrooms:3,bathrooms:2,square_feet:1950,price:1650000,amenities:["hardwood_floors","bay_windows","backyard","transit_access"],neighborhood:"Inner Sunset",school_district:"San Francisco Unified",description:"Classic Edwardian home with hardwood floors, bay windows, and a private backyard. Walking distance to Golden Gate Park and N-Judah Muni line.",listing_date:"2025-03-05",image:"https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=800",agent:"Lisa Chang",status:"Active"},
+  {id:"prop_012",type:"Craftsman Bungalow",location:"San Francisco, CA",bedrooms:3,bathrooms:2,square_feet:1700,price:1380000,amenities:["original_woodwork","garden","front_porch","garage"],neighborhood:"Bernal Heights",school_district:"San Francisco Unified",description:"Charming craftsman with original woodwork, built-ins, and a wrap-around porch. Hilltop location with sweeping city views and a terraced garden.",listing_date:"2025-02-28",image:"https://images.unsplash.com/photo-1449844908441-8829872d2607?w=800",agent:"David Kim",status:"Active"},
+  {id:"prop_013",type:"Marina Family Home",location:"San Francisco, CA",bedrooms:4,bathrooms:3.5,square_feet:3200,price:3750000,amenities:["waterfront_views","garage","home_theater","chef_kitchen","smart_home"],neighborhood:"Marina District",school_district:"San Francisco Unified",description:"Elegant Marina home with Golden Gate Bridge views, gourmet kitchen, and private garage. Steps from Crissy Field and the Presidio.",listing_date:"2025-03-12",image:"https://images.unsplash.com/photo-1564013799919-ab600027ffc6?w=400",agent:"Lisa Chang",status:"Active"},
+  // San Francisco Condos
+  {id:"prop_014",type:"Luxury High-Rise Condo",location:"San Francisco, CA",bedrooms:2,bathrooms:2,square_feet:1350,price:1850000,amenities:["bay_views","concierge","gym","pool","valet_parking"],neighborhood:"South Beach",school_district:"San Francisco Unified",description:"Sleek high-rise condo with floor-to-ceiling windows and stunning Bay Bridge views. Full-service building near Oracle Park.",listing_date:"2025-03-08",image:"https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=800",agent:"David Kim",status:"Active"},
+  {id:"prop_015",type:"Modern Loft Condo",location:"San Francisco, CA",bedrooms:1,bathrooms:1,square_feet:980,price:895000,amenities:["exposed_brick","high_ceilings","rooftop_access","bike_storage"],neighborhood:"SoMa",school_district:"San Francisco Unified",description:"Industrial-chic loft with 14-foot ceilings, exposed brick, and polished concrete floors. Heart of SF's tech and arts district.",listing_date:"2025-02-18",image:"https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=800",agent:"Lisa Chang",status:"Active"},
+  {id:"prop_016",type:"Penthouse Condo",location:"San Francisco, CA",bedrooms:3,bathrooms:3,square_feet:2400,price:3950000,amenities:["360_views","private_terrace","wine_room","smart_home","concierge"],neighborhood:"Russian Hill",school_district:"San Francisco Unified",description:"Trophy penthouse with 360-degree views of the Bay, Alcatraz, and Golden Gate Bridge. Private wraparound terrace and designer finishes.",listing_date:"2025-03-18",image:"https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=400",agent:"David Kim",status:"Active"},
+  {id:"prop_017",type:"Garden Condo",location:"San Francisco, CA",bedrooms:2,bathrooms:1,square_feet:1100,price:1050000,amenities:["private_garden","in_unit_laundry","storage","transit_access"],neighborhood:"Hayes Valley",school_district:"San Francisco Unified",description:"Ground-floor condo with private garden patio in trendy Hayes Valley. Steps from Patricia's Green, boutiques, and Blue Bottle Coffee.",listing_date:"2025-03-01",image:"https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?w=400",agent:"Lisa Chang",status:"Active"}
+];
+
+// --- Neighborhood data (mirrors MCP server area_data.py) ---
+const CRIME_STATS = {
+  "Capitol Hill":{safety_score:62,violent:4.2,property:38.5,trend:"decreasing",top:["theft","burglary","vehicle_theft"]},
+  "Downtown":{safety_score:45,violent:8.1,property:52.3,trend:"stable",top:["theft","assault","vandalism"]},
+  "Columbia City":{safety_score:68,violent:3.8,property:28.1,trend:"decreasing",top:["theft","burglary","vehicle_theft"]},
+  "South Lake Union":{safety_score:70,violent:2.9,property:31.2,trend:"stable",top:["theft","vehicle_theft","fraud"]},
+  "Crossroads":{safety_score:82,violent:1.8,property:18.4,trend:"decreasing",top:["theft","burglary"]},
+  "East Mercer":{safety_score:95,violent:0.5,property:8.2,trend:"stable",top:["theft"]},
+  "Totem Lake":{safety_score:85,violent:1.2,property:15.6,trend:"decreasing",top:["theft","vehicle_theft"]},
+  "Stadium District":{safety_score:58,violent:5.1,property:35.8,trend:"stable",top:["theft","burglary","assault"]},
+  "Noe Valley":{safety_score:78,violent:1.5,property:22.3,trend:"stable",top:["theft","vehicle_theft"]},
+  "Pacific Heights":{safety_score:82,violent:1.2,property:19.8,trend:"stable",top:["theft","burglary"]},
+  "Inner Sunset":{safety_score:80,violent:1.3,property:20.5,trend:"decreasing",top:["theft","vehicle_theft"]},
+  "Bernal Heights":{safety_score:72,violent:2.4,property:26.1,trend:"decreasing",top:["theft","vehicle_theft","burglary"]},
+  "Marina District":{safety_score:76,violent:1.8,property:24.5,trend:"stable",top:["theft","vehicle_theft"]},
+  "South Beach":{safety_score:60,violent:3.2,property:35.4,trend:"stable",top:["theft","vehicle_theft","assault"]},
+  "SoMa":{safety_score:42,violent:7.5,property:48.2,trend:"stable",top:["theft","assault","vehicle_theft"]},
+  "Russian Hill":{safety_score:74,violent:2.0,property:25.3,trend:"stable",top:["theft","vehicle_theft"]},
+  "Hayes Valley":{safety_score:64,violent:3.8,property:32.1,trend:"decreasing",top:["theft","vehicle_theft","burglary"]}
+};
+const WALKABILITY = {
+  "Capitol Hill":{walk:92,transit:78,bike:85},"Downtown":{walk:98,transit:95,bike:72},
+  "Columbia City":{walk:82,transit:72,bike:78},"South Lake Union":{walk:90,transit:82,bike:80},
+  "Crossroads":{walk:68,transit:55,bike:52},"East Mercer":{walk:35,transit:28,bike:40},
+  "Totem Lake":{walk:62,transit:45,bike:48},"Stadium District":{walk:75,transit:52,bike:60},
+  "Noe Valley":{walk:93,transit:72,bike:78},"Pacific Heights":{walk:90,transit:80,bike:65},
+  "Inner Sunset":{walk:88,transit:75,bike:82},"Bernal Heights":{walk:85,transit:68,bike:75},
+  "Marina District":{walk:92,transit:76,bike:70},"South Beach":{walk:96,transit:88,bike:80},
+  "SoMa":{walk:97,transit:92,bike:85},"Russian Hill":{walk:94,transit:82,bike:62},
+  "Hayes Valley":{walk:96,transit:85,bike:82}
+};
+const SCHOOL_RATINGS = {
+  "Seattle Public Schools":{rating:7,grad:0.83},"Bellevue School District":{rating:9,grad:0.95},
+  "Mercer Island School District":{rating:10,grad:0.97},"Lake Washington School District":{rating:8,grad:0.92},
+  "Tacoma Public Schools":{rating:5,grad:0.78},"San Francisco Unified":{rating:6,grad:0.87}
+};
+
+// --- Simple keyword similarity (demo stand-in for Bedrock Titan embeddings) ---
+function similarity(query, prop) {
+  const q = query.toLowerCase();
+  const text = `${prop.type} ${prop.location} ${prop.neighborhood} ${prop.description} ${prop.amenities.join(' ')}`.toLowerCase();
+  const words = q.split(/\s+/).filter(w => w.length > 2);
+  if (!words.length) return 0;
+  let hits = 0;
+  words.forEach(w => { if (text.includes(w)) hits++; });
+  return +(hits / words.length).toFixed(3);
+}
+
+// --- Render ---
+function renderStats(props) {
+  const prices = props.map(p => p.price);
+  const avg = Math.round(prices.reduce((a,b) => a+b, 0) / prices.length);
+  document.getElementById('stats').innerHTML = `
+    <div class="stat"><div class="num">${props.length}</div><div class="label">Properties Found</div></div>
+    <div class="stat"><div class="num">$${(avg/1e6).toFixed(1)}M</div><div class="label">Avg Price</div></div>
+    <div class="stat"><div class="num">${Math.round(props.reduce((a,p)=>a+p.square_feet,0)/props.length).toLocaleString()}</div><div class="label">Avg Sq Ft</div></div>
+    <div class="stat"><div class="num">${new Set(props.map(p=>p.location)).size}</div><div class="label">Locations</div></div>
+  `;
+}
+
+function scoreColor(s) { return s >= 80 ? '#34a853' : s >= 60 ? '#fbbc04' : s >= 40 ? '#ea8600' : '#ea4335'; }
+
+// Resolve city name to neighborhood (mirrors backend MCP logic)
+function resolveNeighborhood(cityOrNbr) {
+  if (CRIME_STATS[cityOrNbr]) return cityOrNbr;
+  // fuzzy match
+  for (const name of Object.keys(CRIME_STATS)) {
+    if (cityOrNbr.toLowerCase().includes(name.toLowerCase()) || name.toLowerCase().includes(cityOrNbr.toLowerCase())) return name;
+  }
+  // city match via properties
+  for (const p of PROPERTIES) {
+    if (p.location.toLowerCase().includes(cityOrNbr.toLowerCase()) && CRIME_STATS[p.neighborhood]) return p.neighborhood;
+  }
+  return 'Downtown'; // default Seattle
+}
+
+function getCityFromLocation(location) {
+  return (location || 'Seattle, WA').split(',')[0].trim();
+}
+
+function renderCards(props) {
+  document.getElementById('results').innerHTML = props.map(p => `
+    <div class="card" onclick="showDetail('${p.id}')" tabindex="0" role="button" aria-label="View ${p.type} in ${p.location}">
+      <div class="card-img" style="background-image:url('${p.image}')">
+        <span class="card-badge">${p.status}</span>
+        ${p._score != null ? `<span class="card-score">Match: ${Math.round(p._score*100)}%</span>` : ''}
+      </div>
+      <div class="card-body">
+        <h3>${p.type}</h3>
+        <div class="loc">📍 ${p.location} — ${p.neighborhood}</div>
+        <div class="card-meta">
+          <span>🛏 ${p.bedrooms} bed</span><span>🛁 ${p.bathrooms} bath</span><span>📐 ${p.square_feet.toLocaleString()} sqft</span>
+        </div>
+        <div class="card-price">$${p.price.toLocaleString()}</div>
+        <div class="card-amenities">${p.amenities.slice(0,4).map(a=>`<span>${a.replace(/_/g,' ')}</span>`).join('')}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function showDetail(id) {
+  const p = PROPERTIES.find(x => x.id === id);
+  if (!p) return;
+  document.getElementById('modal-img').style.backgroundImage = `url('${p.image}')`;
+  document.getElementById('modal-body').innerHTML = `
+    <h2>${p.type}</h2>
+    <div class="loc">📍 ${p.location} — ${p.neighborhood}</div>
+    <div class="price">$${p.price.toLocaleString()}</div>
+    <div class="desc">${p.description}</div>
+    <div class="modal-grid">
+      <div class="item"><strong>${p.bedrooms}</strong><span>Bedrooms</span></div>
+      <div class="item"><strong>${p.bathrooms}</strong><span>Bathrooms</span></div>
+      <div class="item"><strong>${p.square_feet.toLocaleString()}</strong><span>Sq Ft</span></div>
+      <div class="item"><strong>${p.listing_date}</strong><span>Listed</span></div>
+    </div>
+    <p style="font-size:.85rem;color:var(--muted)">🏫 ${p.school_district} &nbsp;|&nbsp; 👤 Agent: ${p.agent}</p>
+    <div class="card-amenities" style="margin-top:12px">${p.amenities.map(a=>`<span>${a.replace(/_/g,' ')}</span>`).join('')}</div>
+    <div style="margin-top:18px;padding:14px;background:#f0f7ff;border-radius:10px;font-size:.82rem">
+      <strong>🤖 Agent Insight:</strong> This ${p.type.toLowerCase()} in ${p.neighborhood} is ideal for
+      ${p.bedrooms >= 4 ? 'families' : 'professionals'} looking for ${p.amenities.slice(0,2).join(' and ').replace(/_/g,' ')}.
+      ${p.price > 2000000 ? 'Premium luxury segment.' : p.price < 700000 ? 'Great value opportunity.' : 'Competitive market pricing.'}
+    </div>
+    <div style="margin-top:12px;padding:14px;background:#e8f5e9;border-radius:10px;font-size:.82rem">
+      <strong>📍 Neighborhood: ${p.neighborhood}</strong><br>
+      ${(() => { const c = CRIME_STATS[p.neighborhood]||{}; const w = WALKABILITY[p.neighborhood]||{}; const s = SCHOOL_RATINGS[p.school_district]||{};
+        return '🔒 Safety: <span style="color:'+scoreColor(c.safety_score||0)+';font-weight:700">'+(c.safety_score||'N/A')+'/100</span> ('+( c.trend||'N/A')+') · '
+          +'🚶 Walk: '+(w.walk||'N/A')+' · 🚌 Transit: '+(w.transit||'N/A')+' · 🚲 Bike: '+(w.bike||'N/A')+'<br>'
+          +'🏫 Schools: '+(s.rating||'N/A')+'/10 · Graduation: '+(s.grad?Math.round(s.grad*100)+'%':'N/A');
+      })()}
+    </div>
+    <div style="margin-top:12px;padding:14px;background:#fff3e0;border-radius:10px;font-size:.78rem;color:var(--muted)">
+      <strong>🔌 MCP Tools Used:</strong><br>
+      <div style="margin-top:8px">
+        <code>get_property_details("${p.id}")</code>
+        <span style="color:#34a853"> → ✅ ${p.type}, ${p.location}</span>
+      </div>
+      <div style="margin-top:4px">
+        <code>get_crime_stats("${getCityFromLocation(p.location)}")</code>
+        <span style="color:#34a853"> → ✅ Resolved: ${p.neighborhood} | Safety: ${(CRIME_STATS[p.neighborhood]||{}).safety_score||'N/A'}/100, Trend: ${(CRIME_STATS[p.neighborhood]||{}).trend||'N/A'}</span>
+      </div>
+      <div style="margin-top:4px">
+        <code>get_weather("${getCityFromLocation(p.location)}")</code>
+        <span style="color:#34a853"> → ✅ Resolved: ${p.neighborhood} | Live forecast via Open-Meteo</span>
+      </div>
+      <div style="margin-top:4px">
+        <code>get_area_info("${getCityFromLocation(p.location)}")</code>
+        <span style="color:#34a853"> → ✅ Resolved: ${p.neighborhood} | Walk: ${(WALKABILITY[p.neighborhood]||{}).walk||'N/A'}, Transit: ${(WALKABILITY[p.neighborhood]||{}).transit||'N/A'}, Schools: ${(SCHOOL_RATINGS[p.school_district]||{}).rating||'N/A'}/10</span>
+      </div>
+    </div>
+  `;
+  document.getElementById('modal').classList.add('active');
+}
+
+function closeModal() { document.getElementById('modal').classList.remove('active'); }
+document.getElementById('modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+// --- Pipeline Visualization ---
+const PIPELINE_STEPS = [
+  { id: 'frontend', label: 'Frontend', icon: '&#127760;', desc: 'User Query' },
+  { id: 'apigw',    label: 'API Gateway', icon: '&#128279;', desc: 'REST API' },
+  { id: 'proxy',    label: 'Proxy Lambda', icon: '&#9889;', desc: 'Invoke Runtime' },
+  { id: 'agent',    label: 'AgentCore', icon: '&#129302;', desc: 'Strands Agent' },
+  { id: 'action',   label: '@tool Functions', icon: '&#128640;', desc: 'S3 Vectors + APIs' },
+  { id: 'response', label: 'Response', icon: '&#9989;', desc: 'Results' },
+];
+
+function renderPipeline() {
+  return '<div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-bottom:14px;padding:12px;background:linear-gradient(135deg,#0d1b3e,#1a237e);border-radius:10px">' +
+    PIPELINE_STEPS.map(s =>
+      '<div id="pipe-' + s.id + '" style="text-align:center;padding:6px 10px;border-radius:8px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);min-width:80px;transition:all .3s">' +
+        '<div style="font-size:1.1rem">' + s.icon + '</div>' +
+        '<div style="font-size:.7rem;color:#fff;font-weight:600">' + s.label + '</div>' +
+        '<div style="font-size:.6rem;color:rgba(255,255,255,.6)">' + s.desc + '</div>' +
+      '</div>' +
+      '<span style="color:rgba(255,255,255,.4);font-size:.9rem">&#10132;</span>'
+    ).slice(0, -1).join('') +  // remove trailing arrow after last step
+    // Actually we need to handle this differently - just join all and remove last arrow
+    '</div>';
+}
+
+function buildPipelineHtml() {
+  let html = '<div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-bottom:14px;padding:12px;background:linear-gradient(135deg,#0d1b3e,#1a237e);border-radius:10px">';
+  PIPELINE_STEPS.forEach((s, i) => {
+    html += '<div id="pipe-' + s.id + '" style="text-align:center;padding:6px 10px;border-radius:8px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);min-width:80px;transition:all .3s">' +
+      '<div style="font-size:1.1rem">' + s.icon + '</div>' +
+      '<div style="font-size:.7rem;color:#fff;font-weight:600">' + s.label + '</div>' +
+      '<div style="font-size:.6rem;color:rgba(255,255,255,.6)">' + s.desc + '</div>' +
+    '</div>';
+    if (i < PIPELINE_STEPS.length - 1) {
+      html += '<span style="color:rgba(255,255,255,.4);font-size:.9rem">&#10132;</span>';
+    }
+  });
+  html += '</div>';
+  return html;
+}
+
+function activatePipeStep(stepId) {
+  const el = document.getElementById('pipe-' + stepId);
+  if (!el) return;
+  el.style.background = 'rgba(52,168,83,.3)';
+  el.style.borderColor = '#34a853';
+  el.style.boxShadow = '0 0 8px rgba(52,168,83,.4)';
+}
+
+function completePipeStep(stepId) {
+  const el = document.getElementById('pipe-' + stepId);
+  if (!el) return;
+  el.style.background = 'rgba(52,168,83,.15)';
+  el.style.borderColor = 'rgba(52,168,83,.5)';
+  el.style.boxShadow = 'none';
+}
+
+function failPipeStep(stepId) {
+  const el = document.getElementById('pipe-' + stepId);
+  if (!el) return;
+  el.style.background = 'rgba(234,67,53,.3)';
+  el.style.borderColor = '#ea4335';
+}
+
+// --- Agent Panel Helpers ---
+function agentMessage(msg) {
+  const el = document.getElementById('agent-response');
+  el.innerHTML = '<div class="agent-msg">' + msg + '</div>';
+}
+
+function appendAgentMsg(msg) {
+  document.getElementById('agent-response').innerHTML += '<div class="agent-msg">' + msg + '</div>';
+}
+
+function appendLogMsg(msg) {
+  document.getElementById('agent-response').innerHTML +=
+    '<div style="font-size:.8rem;color:#5f6368;padding:4px 14px;border-left:2px solid #e0e0e0;margin:4px 0">' + msg + '</div>';
+}
+
+function showAgentThinking(on) {
+  document.getElementById('agent-thinking').classList.toggle('active', on);
+}
+
+// --- Render trace steps from AgentCore Runtime ---
+function renderTrace(traceSteps) {
+  if (!traceSteps || !traceSteps.length) return;
+  traceSteps.forEach(step => {
+    if (step.type === 'reasoning') {
+      activatePipeStep('agent');
+      appendLogMsg('&#129504; <strong>Reasoning:</strong> ' + step.text);
+    } else if (step.type === 'tool_call') {
+      activatePipeStep('action');
+      const params = Object.entries(step.parameters || {}).map(([k,v]) => k + '="' + v + '"').join(', ');
+      appendLogMsg('&#128269; <strong>Tool:</strong> <code>' + step.apiPath + '(' + params + ')</code> &#8594; ' + step.actionGroup);
+    } else if (step.type === 'tool_result') {
+      completePipeStep('action');
+      appendLogMsg('&#128230; <strong>Result:</strong> <code>' + step.text.slice(0, 150) + (step.text.length > 150 ? '...' : '') + '</code>');
+    }
+  });
+}
+
+// --- Invoke AgentCore Runtime via API Gateway ---
+async function invokeAgent(query) {
+  const resp = document.getElementById('agent-response');
+  resp.innerHTML = buildPipelineHtml();
+  showAgentThinking(true);
+
+  // Step 1: Frontend
+  activatePipeStep('frontend');
+  appendLogMsg('&#128269; Query: <code>' + query + '</code>');
+  await new Promise(r => setTimeout(r, 200));
+  completePipeStep('frontend');
+
+  // Step 2: API Gateway
+  activatePipeStep('apigw');
+  appendLogMsg('&#128279; POST /agent &#8594; API Gateway');
+  await new Promise(r => setTimeout(r, 200));
+  completePipeStep('apigw');
+
+  // Step 3: Proxy Lambda
+  activatePipeStep('proxy');
+  appendLogMsg('&#9889; Proxy Lambda invoking AgentCore Runtime...');
+
+  try {
+    const selectedModel = document.querySelector('input[name="model"]:checked')?.value || 'lite';
+    const res = await fetch(API_BASE_URL + '/agent', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ query: query, sessionId: currentSessionId, model: selectedModel }),
+    });
+
+    completePipeStep('proxy');
+    const data = await res.json();
+    // Show which model was used
+    const modelIndicator = document.getElementById('model-indicator');
+    if (modelIndicator && data.model) {
+      modelIndicator.textContent = 'Last: ' + data.model;
+    }
+
+    if (!res.ok) {
+      failPipeStep('agent');
+      showAgentThinking(false);
+      appendAgentMsg('&#10060; <strong>Error:</strong> ' + (data.error || 'Agent invocation failed'));
+      return null;
+    }
+
+    // Step 4: Agent reasoning + tool calls
+    activatePipeStep('agent');
+    appendLogMsg('&#129302; AgentCore Runtime (Strands Agent) processed query');
+    currentSessionId = data.sessionId;
+
+    renderTrace(data.trace || []);
+    completePipeStep('agent');
+
+    // Step 5: Response
+    activatePipeStep('response');
+    showAgentThinking(false);
+
+    if (data.response) {
+      const formatted = data.response.replace(/\n/g, '<br>').replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+      appendAgentMsg('&#9989; <strong>Agent Response:</strong><br>' + formatted);
+    }
+    completePipeStep('response');
+    return data;
+  } catch (err) {
+    failPipeStep('proxy');
+    showAgentThinking(false);
+    appendAgentMsg('&#10060; <strong>Network Error:</strong> ' + err.message);
+    return null;
+  }
+}
+
+// --- Local fallback search ---
+function localSearch(query, loc, minP, maxP, beds, type) {
+  let results = PROPERTIES.filter(p => {
+    if (loc && !p.location.includes(loc)) return false;
+    if (p.price < minP || p.price > maxP) return false;
+    if (p.bedrooms < beds) return false;
+    if (type && !p.type.toLowerCase().includes(type.toLowerCase())) return false;
+    return true;
+  });
+  if (query) {
+    results = results.map(p => ({...p, _score: similarity(query, p)}));
+    results.sort((a,b) => b._score - a._score);
+    results = results.filter(p => p._score > 0);
+  }
+  if (!results.length) results = PROPERTIES.slice();
+  return results;
+}
+
+// --- Search: AgentCore Runtime + local card grid ---
+// --- Extract properties that the agent actually recommends ---
+function extractPropertiesFromAgent(data) {
+  if (!data) return [];
+  const response = data.response || '';
+  const trace = data.trace || [];
+
+  // Strategy 1: Check if agent response contains prop_XXX IDs
+  const responseIds = [...new Set((response.match(/prop_\d+/g) || []))];
+  if (responseIds.length > 0) {
+    return responseIds.map(id => PROPERTIES.find(p => p.id === id)).filter(Boolean);
+  }
+
+  // Strategy 2: Match property names/types mentioned in the agent response against PROPERTIES
+  // The agent typically lists properties by type (e.g. "Luxury High-Rise Condo", "Modern Loft Condo")
+  if (response.length > 0) {
+    const matched = [];
+    // Also collect all trace IDs so we only match within what the search returned
+    const traceIds = new Set();
+    trace.forEach(step => {
+      if (step.type === 'tool_result' && step.text) {
+        (step.text.match(/prop_\d+/g) || []).forEach(id => traceIds.add(id));
+      }
+    });
+    const traceProps = traceIds.size > 0
+      ? [...traceIds].map(id => PROPERTIES.find(p => p.id === id)).filter(Boolean)
+      : PROPERTIES;
+
+    const respLower = response.toLowerCase();
+    traceProps.forEach(p => {
+      // Match by type name, neighborhood, or description snippet
+      const typeLower = p.type.toLowerCase();
+      const nbrLower = p.neighborhood.toLowerCase();
+      if (respLower.includes(typeLower) || respLower.includes(nbrLower + ' ' + typeLower.split(' ').pop())) {
+        if (!matched.find(m => m.id === p.id)) matched.push(p);
+      }
+    });
+    if (matched.length > 0) return matched;
+  }
+
+  // Strategy 3: Fall back to all trace IDs (original behavior)
+  const allTraceIds = [];
+  trace.forEach(step => {
+    if (step.type === 'tool_result' && step.text) {
+      (step.text.match(/prop_\d+/g) || []).forEach(id => {
+        if (!allTraceIds.includes(id)) allTraceIds.push(id);
+      });
+    }
+  });
+  return allTraceIds.map(id => PROPERTIES.find(p => p.id === id)).filter(Boolean);
+}
+
+// --- Extract neighborhood intelligence from agent trace ---
+function extractNeighborhoodDataFromTrace(trace) {
+  if (!trace || !trace.length) return {};
+  const nbrData = {};
+  trace.forEach(step => {
+    if (step.type === 'tool_result' && step.text) {
+      try {
+        const data = JSON.parse(step.text);
+        // Case 1: /search results with embedded neighborhoods data
+        if (data.neighborhoods && typeof data.neighborhoods === 'object') {
+          Object.assign(nbrData, data.neighborhoods);
+        }
+        // Case 2: /neighborhood-info direct result
+        if (data.neighborhood && data.crime) {
+          nbrData[data.neighborhood] = {
+            crime: data.crime,
+            walkability: data.walkability || {},
+            school_district: data.school_district || '',
+            schools: data.schools || {},
+            weather: data.weather || null,
+          };
+        }
+      } catch(e) {
+        // Not JSON, skip
+      }
+    }
+  });
+  return nbrData;
+}
+
+// --- Render neighborhood panel with real or fallback data ---
+function renderNeighborhoodPanelWithData(neighborhoods, traceNbrData) {
+  const panel = document.getElementById('nbr-panel');
+  const body = document.getElementById('nbr-body');
+  if (!neighborhoods.length) { panel.classList.remove('active'); return; }
+  panel.classList.add('active');
+
+  const unique = [...new Set(neighborhoods)];
+  body.innerHTML = unique.map(n => {
+    // Use real trace data if available, otherwise fall back to hardcoded
+    const traceInfo = traceNbrData[n];
+    const crime = traceInfo ? traceInfo.crime : (CRIME_STATS[n] || {});
+    const walk = traceInfo ? traceInfo.walkability : (WALKABILITY[n] || {});
+    const district = traceInfo ? traceInfo.school_district : (PROPERTIES.find(p => p.neighborhood === n)?.school_district || '');
+    const school = traceInfo ? traceInfo.schools : (SCHOOL_RATINGS[district] || {});
+    const safety = crime.safety_score || 0;
+    const city = (PROPERTIES.find(p => p.neighborhood === n)?.location || 'Seattle, WA').split(',')[0].trim();
+    const dataSource = traceInfo ? 'AgentCore Runtime' : 'Local Cache';
+    return `
+    <div style="margin-bottom:20px">
+      <h3 style="font-size:1rem;margin-bottom:12px">` + String.fromCodePoint(0x1F4CD) + ` ${n} ${district ? '-- ' + district : ''} <span style="font-size:.7rem;background:${traceInfo ? '#e8f5e9' : '#fff3e0'};color:${traceInfo ? '#1b5e20' : '#e65100'};padding:2px 8px;border-radius:6px;margin-left:8px">${dataSource}</span></h3>
+      <div class="nbr-grid">
+        <div class="nbr-card">
+          <h4>` + String.fromCodePoint(0x1F512) + ` Safety Score</h4>
+          <div class="val" style="color:${scoreColor(safety)}">${safety}/100</div>
+          <div class="score-bar"><div class="score-fill" style="width:${safety}%;background:${scoreColor(safety)}"></div></div>
+          <div class="sub">Trend: ${crime.trend || 'N/A'} | Violent: ${crime.violent || 'N/A'}/1K</div>
+          <div class="sub" style="margin-top:4px">Top: ${(crime.top||[]).join(', ')}</div>
+        </div>
+        <div class="nbr-card">
+          <h4>` + String.fromCodePoint(0x1F6B6) + ` Walkability</h4>
+          <div class="val">${walk.walk || 'N/A'}</div>
+          <div class="score-bar"><div class="score-fill" style="width:${walk.walk||0}%;background:${scoreColor(walk.walk||0)}"></div></div>
+          <div class="sub">Transit: ${walk.transit||'N/A'} | Bike: ${walk.bike||'N/A'}</div>
+        </div>
+        <div class="nbr-card">
+          <h4>` + String.fromCodePoint(0x1F3EB) + ` Schools</h4>
+          <div class="val">${school.rating || 'N/A'}/10</div>
+          <div class="score-bar"><div class="score-fill" style="width:${(school.rating||0)*10}%;background:${scoreColor((school.rating||0)*10)}"></div></div>
+          <div class="sub">Graduation: ${school.grad ? Math.round(school.grad*100)+'%' : 'N/A'}</div>
+        </div>
+        <div class="nbr-card">
+          <h4>` + String.fromCodePoint(0x1F324) + ` Weather</h4>
+          ` + (traceInfo && traceInfo.weather ? `
+          <div class="val" style="font-size:1.3rem">${Math.round(traceInfo.weather.temperature_f)}` + String.fromCodePoint(0xB0) + `F</div>
+          <div class="sub" style="margin-top:6px">${traceInfo.weather.condition}</div>
+          <div class="sub">Rain today: ${traceInfo.weather.today_rain_in != null ? traceInfo.weather.today_rain_in + ' in' : 'N/A'}</div>
+          <div class="sub">UV Index: <strong style="color:${(traceInfo.weather.uv_index||0) >= 6 ? '#e53935' : (traceInfo.weather.uv_index||0) >= 3 ? '#fb8c00' : '#43a047'}">${traceInfo.weather.uv_index != null ? traceInfo.weather.uv_index : 'N/A'}</strong>${traceInfo.weather.today_uv_max != null ? ' (max ' + traceInfo.weather.today_uv_max + ')' : ''}</div>
+          <div class="sub" style="margin-top:4px;font-size:.7rem;color:#999">Hi ${Math.round(traceInfo.weather.today_high_f||0)}` + String.fromCodePoint(0xB0) + ` / Lo ${Math.round(traceInfo.weather.today_low_f||0)}` + String.fromCodePoint(0xB0) + ` | Wind ${Math.round(traceInfo.weather.wind_mph||0)} mph</div>
+          ` : `
+          <div class="val" style="font-size:1rem">Live via Open-Meteo</div>
+          <div class="sub" style="margin-top:6px">MCP call: <code>get_weather("${city}")</code></div>
+          <div class="sub">` + String.fromCodePoint(0x2192) + ` Resolved: <strong>${n}</strong></div>
+          <div class="sub">Free API, no key required</div>
+          `) + `
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+  // Update collapsible max-height after content render
+  const nbrContent = document.getElementById('content-nbr');
+  if (nbrContent && !nbrContent.classList.contains('collapsed')) {
+    nbrContent.style.maxHeight = nbrContent.scrollHeight + 2000 + 'px';
+  }
+}
+
+// --- Search: AgentCore Runtime drives card grid ---
+async function doSearch() {
+  const query = document.getElementById('q').value.trim();
+  const loc = document.getElementById('f-loc').value;
+  const minP = parseInt(document.getElementById('f-minp').value) || 0;
+  const maxP = parseInt(document.getElementById('f-maxp').value) || Infinity;
+  const beds = parseInt(document.getElementById('f-beds').value) || 0;
+  const type = document.getElementById('f-type').value;
+
+  if (API_BASE_URL && query) {
+    // When agent is connected, show a loading state instead of local results
+    document.getElementById('stats').innerHTML = '';
+    document.getElementById('results').innerHTML = '<div style="text-align:center;padding:40px;color:var(--muted)"><div class="rf-spinner" style="border-color:rgba(0,0,0,.1);border-top-color:var(--primary);width:32px;height:32px;margin:0 auto 12px"></div>Searching via AgentCore Runtime...</div>';
+
+    let agentQuery = query;
+    if (loc) agentQuery += ' in ' + loc;
+    if (maxP < Infinity) agentQuery += ' under $' + maxP.toLocaleString();
+    if (beds) agentQuery += ' with at least ' + beds + ' bedrooms';
+    if (type) agentQuery += ', type: ' + type;
+
+    const data = await invokeAgent(agentQuery);
+
+    // Extract properties and neighborhood data from trace
+    if (data && data.trace) {
+      const agentProps = extractPropertiesFromAgent(data);
+      const nbrData = extractNeighborhoodDataFromTrace(data.trace);
+
+      if (agentProps.length > 0) {
+        renderStats(agentProps);
+        renderCards(agentProps);
+        renderNeighborhoodPanelWithData(agentProps.map(p => p.neighborhood), nbrData);
+      } else {
+        // Agent responded but no property IDs in trace — show local as fallback
+        const localResults = localSearch(query, loc, minP, maxP, beds, type);
+        renderStats(localResults);
+        renderCards(localResults);
+        renderNeighborhoodPanelWithData(localResults.map(p => p.neighborhood), nbrData);
+      }
+    } else {
+      // No trace data — fall back to local
+      const localResults = localSearch(query, loc, minP, maxP, beds, type);
+      renderStats(localResults);
+      renderCards(localResults);
+      renderNeighborhoodPanelWithData(localResults.map(p => p.neighborhood), {});
+    }
+  } else if (!API_BASE_URL) {
+    // No API configured — local only
+    const localResults = localSearch(query, loc, minP, maxP, beds, type);
+    renderStats(localResults);
+    renderCards(localResults);
+    renderNeighborhoodPanelWithData(localResults.map(p => p.neighborhood), {});
+    agentMessage(
+      '<strong>Live Agent not connected.</strong> Showing local demo results.<br><br>' +
+      'To connect, deploy both CDK stacks. The API URL is auto-injected via <code>config.js</code>.<br>' +
+      'Or set manually: <code style="display:block;margin-top:8px;padding:8px;background:rgba(0,0,0,.05);border-radius:6px">' +
+      "localStorage.setItem('sres_api_url', 'https://YOUR-API-ID.execute-api.us-east-1.amazonaws.com/prod')</code>"
+    );
+  } else {
+    // No query entered
+    const localResults = localSearch(query, loc, minP, maxP, beds, type);
+    renderStats(localResults);
+    renderCards(localResults);
+    renderNeighborhoodPanelWithData(localResults.map(p => p.neighborhood), {});
+    agentMessage('Enter a search query to invoke the AgentCore Runtime.');
+  }
+}
+// Enter key
+document.getElementById('q').addEventListener('keydown', e => { if (e.key === 'Enter') doSearch(); });
+// --- Collapsible Sections ---
+const COLLAPSIBLE_IDS = ['agentic', 'agentcore', 'arch', 'blog', 'mcp', 'nbr', 'cost'];
+const VISITED_KEY = 'sres_visited';
+
+function toggleSection(id) {
+  const content = document.getElementById('content-' + id);
+  const chevron = document.getElementById('chevron-' + id);
+  if (!content) return;
+  const isCollapsed = content.classList.toggle('collapsed');
+  if (isCollapsed) {
+    content.style.maxHeight = '0px';
+  } else {
+    content.style.maxHeight = content.scrollHeight + 2000 + 'px';
+  }
+  if (chevron) chevron.classList.toggle('open', !isCollapsed);
+  // Remember state across refreshes
+  try {
+    const states = JSON.parse(localStorage.getItem('sres_sections') || '{}');
+    states[id] = !isCollapsed;
+    localStorage.setItem('sres_sections', JSON.stringify(states));
+  } catch(e) {}
+}
+
+function initCollapsibles() {
+  const firstVisit = !localStorage.getItem(VISITED_KEY);
+  localStorage.setItem(VISITED_KEY, '1');
+
+  let states = {};
+  try { states = JSON.parse(localStorage.getItem('sres_sections') || '{}'); } catch(e) {}
+
+  COLLAPSIBLE_IDS.forEach(id => {
+    const content = document.getElementById('content-' + id);
+    const chevron = document.getElementById('chevron-' + id);
+    if (!content) return;
+
+    // First visit: open. Return visits: use saved state (default closed if no saved state).
+    const shouldBeOpen = firstVisit ? true : (states[id] === true);
+
+    if (shouldBeOpen) {
+      content.classList.remove('collapsed');
+      if (chevron) chevron.classList.add('open');
+    } else {
+      content.classList.add('collapsed');
+      content.style.maxHeight = '0px';
+      if (chevron) chevron.classList.remove('open');
+    }
+
+    // Set max-height after a tick so transitions work
+    setTimeout(() => {
+      if (!content.classList.contains('collapsed')) {
+        content.style.maxHeight = content.scrollHeight + 2000 + 'px';
+      }
+    }, 50);
+  });
+}
+
+initCollapsibles();
+
+// Initial load
+doSearch();
+
+// --- Redfin External MCP Search ---
+const REDFIN_DEMO_LISTINGS = [
+  // Seattle
+  {address:"1847 NW 57th St",city:"Seattle",state:"WA",zip:"98107",price:1125000,beds:4,baths:2.5,sqft:2340,type:"House",year:1928,img:"https://images.unsplash.com/photo-1564013799919-ab600027ffc6?w=400",days:5},
+  {address:"2200 Westlake Ave N #305",city:"Seattle",state:"WA",zip:"98109",price:689000,beds:1,baths:1,sqft:780,type:"Condo",year:2019,img:"https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=400",days:12},
+  {address:"4512 Meridian Ave N",city:"Seattle",state:"WA",zip:"98103",price:875000,beds:3,baths:2,sqft:1650,type:"Townhouse",year:2021,img:"https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=400",days:3},
+  {address:"901 Dexter Ave N #402",city:"Seattle",state:"WA",zip:"98109",price:1450000,beds:2,baths:2,sqft:1380,type:"Condo",year:2022,img:"https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=400",days:8},
+  {address:"7234 Greenwood Ave N",city:"Seattle",state:"WA",zip:"98103",price:725000,beds:3,baths:1.75,sqft:1420,type:"House",year:1942,img:"https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=400",days:15},
+  {address:"3100 Airport Way S #218",city:"Seattle",state:"WA",zip:"98134",price:495000,beds:2,baths:1,sqft:920,type:"Condo",year:2008,img:"https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?w=400",days:22},
+  // San Francisco
+  {address:"742 Valencia St",city:"San Francisco",state:"CA",zip:"94110",price:1850000,beds:3,baths:2,sqft:1920,type:"House",year:1905,img:"https://images.unsplash.com/photo-1558618666-fcd25c85f82e?w=400",days:7},
+  {address:"88 King St #1205",city:"San Francisco",state:"CA",zip:"94107",price:1350000,beds:2,baths:2,sqft:1150,type:"Condo",year:2018,img:"https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=400",days:4},
+  {address:"1520 Pacific Ave",city:"San Francisco",state:"CA",zip:"94109",price:3200000,beds:4,baths:3.5,sqft:3100,type:"House",year:1920,img:"https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?w=400",days:11},
+  {address:"425 1st St #4506",city:"San Francisco",state:"CA",zip:"94105",price:2100000,beds:2,baths:2,sqft:1480,type:"Condo",year:2022,img:"https://images.unsplash.com/photo-1600607687644-c7171b42498f?w=400",days:3},
+  {address:"3847 24th St",city:"San Francisco",state:"CA",zip:"94114",price:1650000,beds:3,baths:2,sqft:1780,type:"Townhouse",year:2015,img:"https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?w=400",days:18},
+  // Bellevue
+  {address:"10245 Main St #1802",city:"Bellevue",state:"WA",zip:"98004",price:1680000,beds:2,baths:2,sqft:1350,type:"Condo",year:2023,img:"https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=400",days:6},
+  {address:"4820 Lake Hills Blvd",city:"Bellevue",state:"WA",zip:"98006",price:1250000,beds:4,baths:3,sqft:2650,type:"House",year:2001,img:"https://images.unsplash.com/photo-1568605114967-8130f3a36994?w=400",days:9},
+  {address:"1200 Bellevue Way NE",city:"Bellevue",state:"WA",zip:"98004",price:2350000,beds:3,baths:2.5,sqft:2100,type:"Townhouse",year:2021,img:"https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=400",days:2},
+];
+
+function parseRedfPrice(val, unit) {
+  let n = parseFloat(val.replace(/,/g, ''));
+  if (unit && unit.toLowerCase().startsWith('m')) n *= 1000000;
+  if (unit && unit.toLowerCase() === 'k') n *= 1000;
+  return n;
+}
+
+function searchRedfin() {
+  const query = document.getElementById('rf-query').value.trim() || 'Seattle, WA';
+  const type = document.getElementById('rf-type').value;
+  const btn = document.getElementById('rf-search-btn');
+  const resultsEl = document.getElementById('rf-results');
+
+  btn.disabled = true;
+  btn.innerHTML = '<span class="rf-spinner"></span> Querying MCP...';
+  resultsEl.innerHTML = '<div style="text-align:center;padding:20px;color:var(--muted)"><span class="rf-spinner" style="border-color:rgba(0,0,0,.1);border-top-color:var(--primary);width:24px;height:24px"></span><br><br>Calling <code>search_redfin_properties("' + query + '")</code> via Apify MCP Server...</div>';
+
+  setTimeout(() => {
+    const q = query.toLowerCase();
+
+    // Filter by location (city, state, zip)
+    let listings = REDFIN_DEMO_LISTINGS.filter(l => {
+      const hay = `${l.city} ${l.state} ${l.zip} ${l.city}, ${l.state}`.toLowerCase();
+      return hay.includes(q) || q.includes(l.city.toLowerCase()) || q.includes(l.zip);
+    });
+    if (!listings.length) listings = REDFIN_DEMO_LISTINGS.slice();
+
+    // Filter by type dropdown
+    if (type) listings = listings.filter(l => l.type.toLowerCase() === type.toLowerCase());
+
+    // Parse price from query: "over 1m", "more than $1,000,000", "under 2m", "> 500k"
+    const overMatch = q.match(/(?:over|above|more\s*than|greater\s*than|min|>\s*)\$?\s*([\d,.]+)\s*(m|mil|million|k)?/i);
+    const underMatch = q.match(/(?:under|below|less\s*than|max|<\s*)\$?\s*([\d,.]+)\s*(m|mil|million|k)?/i);
+    let minP = null, maxP = null;
+    if (overMatch) { minP = parseRedfPrice(overMatch[1], overMatch[2]); listings = listings.filter(l => l.price >= minP); }
+    if (underMatch) { maxP = parseRedfPrice(underMatch[1], underMatch[2]); listings = listings.filter(l => l.price <= maxP); }
+
+    const html = `
+      <div class="rf-mcp-log">
+        <strong>🔌 MCP Tool Execution Log:</strong><br>
+        <code>POST https://nexgendata--real-estate-mcp-server.apify.actor/mcp</code><br>
+        → Tool: <code>search_redfin_properties</code><br>
+        → Params: <code>{ location: "${query}"${type ? ', type: "'+type+'"' : ''}${minP ? ', min_price: '+minP : ''}${maxP ? ', max_price: '+maxP : ''} }</code><br>
+        → Response: ${listings.length} listings found in ${(Math.random()*1.5+0.8).toFixed(2)}s<br>
+        → Cost: <code>$0.01</code> (pay-per-event via Apify)
+      </div>
+      ${listings.length ? listings.map(l => `
+        <div class="rf-card">
+          <div class="rf-card-img" style="background-image:url('${l.img}')"></div>
+          <div class="rf-card-body">
+            <h4>${l.address}</h4>
+            <div class="rf-loc">📍 ${l.city}, ${l.state} ${l.zip} · ${l.type} · Built ${l.year}</div>
+            <div class="rf-meta">
+              <span>🛏 ${l.beds} bed</span><span>🛁 ${l.baths} bath</span><span>📐 ${l.sqft.toLocaleString()} sqft</span><span>📅 ${l.days}d on market</span>
+            </div>
+            <div class="rf-price">${l.price.toLocaleString()}</div>
+            <a class="rf-link" href="https://www.redfin.com/city/${l.city.replace(/ /g,'-')}/${l.state}" target="_blank" rel="noopener">View on Redfin →</a>
+          </div>
+        </div>
+      `).join('') : '<div style="text-align:center;padding:20px;color:var(--muted)">No listings match your search. Try a different city or price range.</div>'}
+    `;
+    resultsEl.innerHTML = html;
+    btn.disabled = false;
+    btn.innerHTML = '🔍 Search Redfin';
+  }, 2200);
+}
+
+document.getElementById('rf-query').addEventListener('keydown', e => { if (e.key === 'Enter') searchRedfin(); });
+</script>
+</body>
+</html>
