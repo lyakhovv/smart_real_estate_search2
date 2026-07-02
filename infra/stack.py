@@ -302,10 +302,12 @@ class SmartRealEstateStack(Stack):
         # -------------------------------------------------------
         # 8. Deploy config.js to website bucket with API URL
         # -------------------------------------------------------
-        website_bucket_name = os.environ.get(
-            "WEBSITE_BUCKET",
-            "YOUR_WEBSITE_BUCKET",
-        )
+        website_bucket_name = os.environ.get("WEBSITE_BUCKET")
+        if not website_bucket_name:
+            raise ValueError(
+                "WEBSITE_BUCKET environment variable is required. "
+                "Set it to your website S3 bucket name before running cdk deploy."
+            )
         website_bucket = s3.Bucket.from_bucket_name(
             self, "WebsiteBucketRef", website_bucket_name,
         )

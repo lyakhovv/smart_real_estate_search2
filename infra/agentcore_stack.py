@@ -186,18 +186,22 @@ class SmartRealEstateAgentCoreStack(Stack):
         # -------------------------------------------------------
         # 4. AgentCore Runtime (deployed via AgentCore CLI)
         # -------------------------------------------------------
-        runtime_arn = os.environ.get(
-            "AGENTCORE_RUNTIME_ARN",
-            "arn:aws:bedrock-agentcore:us-east-1:YOUR_ACCOUNT_ID:runtime/YOUR_RUNTIME_ID",
-        )
+        runtime_arn = os.environ.get("AGENTCORE_RUNTIME_ARN")
+        if not runtime_arn:
+            raise ValueError(
+                "AGENTCORE_RUNTIME_ARN environment variable is required. "
+                "Set it to your AgentCore Runtime ARN before running cdk deploy."
+            )
 
         # -------------------------------------------------------
         # 3. AgentCore Memory (session persistence + preferences)
         # -------------------------------------------------------
-        memory_id = os.environ.get(
-            "AGENTCORE_MEMORY_ID",
-            "YOUR_MEMORY_ID",
-        )
+        memory_id = os.environ.get("AGENTCORE_MEMORY_ID")
+        if not memory_id:
+            raise ValueError(
+                "AGENTCORE_MEMORY_ID environment variable is required. "
+                "Set it to your AgentCore Memory ID before running cdk deploy."
+            )
 
         # -------------------------------------------------------
         # 5. Proxy Lambda (API Gateway → Bedrock Agent)
@@ -292,10 +296,12 @@ class SmartRealEstateAgentCoreStack(Stack):
         # -------------------------------------------------------
         # 7. Deploy config.js to website bucket with API URL
         # -------------------------------------------------------
-        website_bucket_name = os.environ.get(
-            "WEBSITE_BUCKET",
-            "YOUR_WEBSITE_BUCKET",
-        )
+        website_bucket_name = os.environ.get("WEBSITE_BUCKET")
+        if not website_bucket_name:
+            raise ValueError(
+                "WEBSITE_BUCKET environment variable is required. "
+                "Set it to your website S3 bucket name before running cdk deploy."
+            )
         website_bucket = s3.Bucket.from_bucket_name(
             self, "WebsiteBucketRef", website_bucket_name,
         )
