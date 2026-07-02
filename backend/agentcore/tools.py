@@ -45,9 +45,6 @@ def _get_bedrock():
 
 
 # --- Import shared data ---
-# Re-use the existing MCP server data modules
-import sys
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "mcp_server"))
 from property_data import PROPERTIES
 from area_data import (
     CRIME_STATS,
@@ -278,37 +275,40 @@ def search_properties(
         candidates = [p for p in candidates if property_type.lower() in p["type"].lower()]
 
     if not candidates:
-        return json.dumps({"results": [], "message": "No properties match your filters."})
+        return json.dumps({"results": [], "total_matches": 0, "message": "No properties match your filters."})
 
-    # Semantic ranking via Bedrock Titan embeddings
-    query_emb = _generate_embedding(query)
-    if query_emb:
-        scored = []
-        for p in candidates:
-            p_emb = _generate_embedding(_property_to_text(p))
-            if p_emb:
-                scored.append((p, _cosine_similarity(query_emb, p_emb)))
-        scored.sort(key=lambda x: x[1], reverse=True)
-        results = [{**p, "relevance_score": round(s, 3)} for p, s in scored[:limit]]
-    else:
-        results = candidates[:limit]
+    # Simple keyword relevance scoring (fast, no Bedrock API calls needed)
+    query_lower = query.lower()
+    query_words = [w for w in query_lower.split() if len(w) > 2]
 
-    # Enrich with neighborhood intelligence (parallel)
-    neighborhoods_data = {}
-    unique_nbrs = list({r.get("neighborhood", "") for r in results if r.get("neighborhood")})
+    def _score(p):
+        text = f"{p['type']} {p['location']} {p['neighborhood']} {p['description']} {' '.join(p['amenities'])}".lower()
+        if not query_words:
+            return 0
+        return sum(1 for w in query_words if w in text) / len(query_words)
 
-    with ThreadPoolExecutor(max_workers=5) as executor:
-        futures = {executor.submit(_enrich_neighborhood, nbr): nbr for nbr in unique_nbrs}
-        for f in as_completed(futures):
-            data = f.result()
-            if data:
-                neighborhoods_data[data["neighborhood"]] = data
+    scored = [(p, _score(p)) for p in candidates]
+    scored.sort(key=lambda x: x[1], reverse=True)
+    top = scored[:limit]
+
+    results = []
+    for p, s in top:
+        results.append({
+            "id": p["id"],
+            "type": p["type"],
+            "location": p["location"],
+            "price": p["price"],
+            "bedrooms": p["bedrooms"],
+            "bathrooms": p["bathrooms"],
+            "sqft": p["square_feet"],
+            "neighborhood": p["neighborhood"],
+        })
 
     return json.dumps({
         "results": results,
         "total_matches": len(candidates),
+        "showing": len(results),
         "query": query,
-        "neighborhoods": neighborhoods_data,
     }, default=str)
 
 
@@ -366,8 +366,22 @@ def get_neighborhood_info(neighborhood: str) -> str:
         neighborhood: Neighborhood name (e.g. "Capitol Hill", "Noe Valley", "Downtown")
     """
     resolved = _resolve_neighborhood(neighborhood)
-    data = _enrich_neighborhood(resolved)
-    return json.dumps(data, default=str)
+    crime = CRIME_STATS.get(resolved, {})
+    raw_walk = WALKABILITY.get(resolved, {})
+    district = NEIGHBORHOOD_DISTRICTS.get(resolved, "")
+    school = SCHOOL_RATINGS.get(district, {})
+
+    return json.dumps({
+        "neighborhood": resolved,
+        "safety_score": crime.get("safety_score", "N/A"),
+        "crime_trend": crime.get("trend", "N/A"),
+        "walkability": raw_walk.get("walk_score", "N/A"),
+        "transit_score": raw_walk.get("transit_score", "N/A"),
+        "bike_score": raw_walk.get("bike_score", "N/A"),
+        "school_district": district,
+        "school_rating": school.get("overall_rating", "N/A"),
+        "graduation_rate": school.get("graduation_rate", "N/A"),
+    }, default=str)
 
 
 @tool

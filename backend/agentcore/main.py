@@ -35,24 +35,16 @@ MEMORY_ID = os.environ.get("AGENTCORE_MEMORY_ID", "")
 
 # Model mapping: user-facing name → Bedrock model ID
 MODELS = {
-    "lite": "amazon.nova-lite-v1:0",
-    "pro": "amazon.nova-pro-v1:0",
+    "lite": "us.amazon.nova-lite-v1:0",
+    "pro": "us.amazon.nova-pro-v1:0",
 }
 
 SYSTEM_PROMPT = (
-    "You are a helpful real estate search assistant. "
-    "You have these tools: search_properties, get_property_details, get_market_stats, "
-    "get_neighborhood_info, get_recommendations, get_weather, get_crime_stats. "
-    "Use search_properties to find properties matching the user's query. "
-    "Use get_property_details to get full details for a specific property. "
-    "Use get_market_stats to provide price analytics for a location. "
-    "IMPORTANT: After finding properties, you MUST call get_neighborhood_info for each unique "
-    "neighborhood found in the search results. get_neighborhood_info returns safety scores, "
-    "crime statistics, walkability scores, transit scores, bike scores, and school ratings. "
-    "Do NOT use get_market_stats for safety, walkability, or school data — use get_neighborhood_info. "
-    "Use get_recommendations to suggest similar properties when a user likes a specific listing. "
-    "Always provide clear, structured answers with property details, prices, locations, "
-    "and neighborhood intelligence (safety, walkability, schools)."
+    "You are a real estate search assistant. You have tools to search properties, "
+    "get property details, market stats, neighborhood info, recommendations, weather, and crime stats. "
+    "Use search_properties to find listings. Use get_neighborhood_info only when the user specifically "
+    "asks about a neighborhood's safety, schools, or walkability. "
+    "Keep responses concise. Always mention how many results were found."
 )
 
 # --- AgentCore App ---
@@ -122,7 +114,7 @@ async def handler(request):
     # Create Strands Agent with selected model and tools
     agent_kwargs = {
         "system_prompt": SYSTEM_PROMPT,
-        "model": f"bedrock/{model_id}",
+        "model": model_id,
         "tools": ALL_TOOLS,
     }
     if session_manager:

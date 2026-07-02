@@ -5,6 +5,12 @@ infra/cdk.out/
 # Lambda build artifacts
 .lambda_build/
 
+# AgentCore build artifacts (installed dependencies)
+.agentcore_build/
+
+# AgentCore config (contains account-specific ARNs and IDs)
+backend/agentcore/.bedrock_agentcore.yaml
+
 # Python
 __pycache__/
 *.pyc

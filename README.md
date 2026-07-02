@@ -114,10 +114,13 @@ smart-real-estate-search/
 │   ├── agentcore/                             # ← NEW: AgentCore Runtime agent
 │   │   ├── main.py                            # @app.entrypoint — AgentCore Runtime handler
 │   │   ├── tools.py                           # 7 Strands @tool functions
+│   │   ├── area_data.py                       # Neighborhood data (crime, schools, walkability)
+│   │   ├── property_data.py                   # 17 property listings (Seattle + SF)
 │   │   ├── dev.py                             # Local dev runner (interactive + CLI)
 │   │   ├── Dockerfile                         # Container for AgentCore Runtime
 │   │   ├── requirements.txt                   # Agent dependencies
-│   │   └── agentcore.yaml                     # AgentCore CLI config + memory strategies
+│   │   ├── .bedrock_agentcore.yaml            # AgentCore CLI config (gitignored — account-specific)
+│   │   └── .bedrock_agentcore.yaml.template   # Template with placeholders (commit this)
 │   ├── lambda/
 │   │   ├── agentcore_proxy.py                 # ← NEW: Thin proxy (API GW → AgentCore)
 │   │   ├── agent_handler.py                   # Legacy Action Lambda (kept for rollback)
@@ -268,15 +271,13 @@ AWS_REGION=us-east-1 python server.py
 | Resource | Value |
 |----------|-------|
 | Live URL | https://ds78hd2zwaq3t.cloudfront.net |
-| API Gateway | https://sj3r8flyij.execute-api.us-east-1.amazonaws.com/prod/ |
-| CloudFront | E3LCKFOKFMWRH9 |
 | AgentCore Runtime | smart_real_estate_agent |
 | Models | Nova Lite (default, faster) + Nova Pro (deeper reasoning) |
 | Memory | smart_real_estate_memory (3 strategies) |
-| S3 Website | YOUR_WEBSITE_BUCKET |
-| S3 Vectors | smart-real-estate-vectors-YOUR_ACCOUNT_ID |
 | Region | us-east-1 |
 | Properties | 17 (8 Seattle/WA + 9 San Francisco/CA) |
+
+> **Note:** Account-specific values (API Gateway URL, CloudFront distribution ID, S3 bucket names, account ID) are not tracked in git. See `.env` and `backend/agentcore/.bedrock_agentcore.yaml.template` for configuration.
 
 ---
 

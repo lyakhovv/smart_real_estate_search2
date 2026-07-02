@@ -1,0 +1,64 @@
+# Copy this file to .bedrock_agentcore.yaml and fill in your values
+# DO NOT commit .bedrock_agentcore.yaml — it contains account-specific info
+default_agent: smart_real_estate_agent
+agents:
+  smart_real_estate_agent:
+    name: smart_real_estate_agent
+    language: python
+    node_version: '20'
+    entrypoint: main.py
+    deployment_type: container
+    runtime_type: null
+    platform: linux/arm64
+    container_runtime: none
+    source_path: <YOUR_LOCAL_PATH>/backend/agentcore
+    aws:
+      execution_role: arn:aws:iam::<YOUR_ACCOUNT_ID>:role/<YOUR_EXECUTION_ROLE>
+      execution_role_auto_create: false
+      account: '<YOUR_ACCOUNT_ID>'
+      region: <YOUR_REGION>
+      ecr_repository: <YOUR_ACCOUNT_ID>.dkr.ecr.<YOUR_REGION>.amazonaws.com/bedrock-agentcore-smart_real_estate_agent
+      ecr_auto_create: false
+      s3_path: null
+      s3_auto_create: true
+      network_configuration:
+        network_mode: PUBLIC
+        network_mode_config: null
+      protocol_configuration:
+        server_protocol: HTTP
+      observability:
+        enabled: true
+      lifecycle_configuration:
+        idle_runtime_session_timeout: null
+        max_lifetime: null
+    bedrock_agentcore:
+      agent_id: <GENERATED_BY_CLI>
+      agent_arn: arn:aws:bedrock-agentcore:<YOUR_REGION>:<YOUR_ACCOUNT_ID>:runtime/<GENERATED_BY_CLI>
+      agent_session_id: null
+    codebuild:
+      project_name: bedrock-agentcore-smart_real_estate_agent-builder
+      execution_role: arn:aws:iam::<YOUR_ACCOUNT_ID>:role/<YOUR_CODEBUILD_ROLE>
+      source_bucket: bedrock-agentcore-codebuild-sources-<YOUR_ACCOUNT_ID>-<YOUR_REGION>
+    memory:
+      mode: STM_ONLY
+      memory_id: <GENERATED_BY_CLI>
+      memory_arn: arn:aws:bedrock-agentcore:<YOUR_REGION>:<YOUR_ACCOUNT_ID>:memory/<GENERATED_BY_CLI>
+      memory_name: smart_real_estate_agent_mem
+      event_expiry_days: 30
+      first_invoke_memory_check_done: true
+      was_created_by_toolkit: true
+    identity:
+      credential_providers: []
+      workload: null
+    aws_jwt:
+      enabled: false
+      audiences: []
+      signing_algorithm: ES384
+      issuer_url: null
+      duration_seconds: 300
+    authorizer_configuration: null
+    request_header_configuration: null
+    oauth_configuration: null
+    api_key_env_var_name: null
+    api_key_credential_provider_name: null
+    is_generated_by_agentcore_create: false

@@ -76,11 +76,11 @@ main{max-width:1280px;margin:0 auto;padding:28px}
 .agentic{background:linear-gradient(135deg,#0d1b3e,#1a237e);color:#fff;border-radius:var(--radius);box-shadow:0 2px 12px rgba(0,0,0,.15);padding:28px;margin-bottom:28px}
 .agentic h3{font-size:1.1rem;margin-bottom:12px;display:flex;align-items:center;gap:8px}
 .agentic p{font-size:.9rem;opacity:.9;line-height:1.7;margin-bottom:14px}
-.agentic-benefits{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:14px}
-.agentic-benefit{background:rgba(255,255,255,.1);border-radius:10px;padding:14px;border:1px solid rgba(255,255,255,.15)}
-.agentic-benefit .icon{font-size:1.3rem;margin-bottom:6px}
-.agentic-benefit strong{display:block;font-size:.85rem;margin-bottom:4px}
-.agentic-benefit span{font-size:.78rem;opacity:.8;line-height:1.5}
+.agentic-benefits{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-top:14px}
+.agentic-benefit{background:rgba(255,255,255,.1);border-radius:10px;padding:12px;border:1px solid rgba(255,255,255,.15)}
+.agentic-benefit .icon{font-size:1.2rem;margin-bottom:4px}
+.agentic-benefit strong{display:block;font-size:.8rem;margin-bottom:3px}
+.agentic-benefit span{font-size:.72rem;opacity:.8;line-height:1.4}
 
 /* Stats */
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:28px}
@@ -1746,10 +1746,11 @@ async function doSearch() {
     renderCards(localResults);
     renderNeighborhoodPanelWithData(localResults.map(p => p.neighborhood), {});
     agentMessage(
-      '<strong>Live Agent not connected.</strong> Showing local demo results.<br><br>' +
+      '<strong>AgentCore Runtime not connected.</strong> Showing local demo results.<br><br>' +
       'To connect, deploy both CDK stacks. The API URL is auto-injected via <code>config.js</code>.<br>' +
-      'Or set manually: <code style="display:block;margin-top:8px;padding:8px;background:rgba(0,0,0,.05);border-radius:6px">' +
-      "localStorage.setItem('sres_api_url', 'https://YOUR-API-ID.execute-api.us-east-1.amazonaws.com/prod')</code>"
+      'Or set manually in your browser console: <code style="display:block;margin-top:8px;padding:8px;background:rgba(0,0,0,.05);border-radius:6px">' +
+      "localStorage.setItem('sres_api_url', 'https://sj3r8flyij.execute-api.us-east-1.amazonaws.com/prod/')</code>" +
+      '<br>Then refresh the page.'
     );
   } else {
     // No query entered

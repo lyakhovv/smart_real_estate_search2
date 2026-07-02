@@ -63,6 +63,36 @@ Dependencies: `boto3`, `numpy`, `bedrock-agentcore`, `strands-agents`, `strands-
 
 ---
 
+## Step 1b: Configure AgentCore CLI
+
+The AgentCore CLI config file (`.bedrock_agentcore.yaml`) contains account-specific
+ARNs and IDs and is **gitignored**. Set it up from the provided template:
+
+```bash
+cd backend/agentcore
+cp .bedrock_agentcore.yaml.template .bedrock_agentcore.yaml
+```
+
+Then either:
+- **Option A:** Edit `.bedrock_agentcore.yaml` and replace all `<YOUR_...>` placeholders with your values
+- **Option B:** Run `agentcore init` to generate a fresh config for your account (recommended for new setups)
+
+The template placeholders you need to fill:
+
+| Placeholder | Where to find it |
+|-------------|-----------------|
+| `<YOUR_ACCOUNT_ID>` | `aws sts get-caller-identity --query Account` |
+| `<YOUR_REGION>` | Your target region (e.g., `us-east-1`) |
+| `<YOUR_LOCAL_PATH>` | Absolute path to your local clone |
+| `<YOUR_EXECUTION_ROLE>` | Created by `agentcore init` or CDK stack |
+| `<GENERATED_BY_CLI>` | Auto-populated when you run `agentcore deploy` |
+
+> **Security note:** `.bedrock_agentcore.yaml` is gitignored because it contains
+> your AWS account ID, IAM role ARNs, and ECR repository URLs. Only the
+> `.bedrock_agentcore.yaml.template` (with placeholders) is committed.
+
+---
+
 ## Step 2: Bootstrap CDK (first time only)
 
 ```bash
@@ -131,10 +161,10 @@ agentcore dev
 agentcore deploy
 ```
 
-The CLI reads `agentcore.yaml` for configuration (runtime name, entrypoint,
-environment variables, and memory settings). After deploying, note the
-Runtime ARN from the output and set `AGENTCORE_RUNTIME_ARN` in your
-environment before redeploying the CDK stack so the proxy Lambda can
+The CLI reads `.bedrock_agentcore.yaml` for configuration (runtime name, entrypoint,
+environment variables, and memory settings). See Step 1b for setup instructions.
+After deploying, note the Runtime ARN from the output and set `AGENTCORE_RUNTIME_ARN`
+in your environment before redeploying the CDK stack so the proxy Lambda can
 route to it.
 
 ---
@@ -156,11 +186,11 @@ This script:
 
 Expected output:
 ```
-Created bucket: smart-real-estate-vectors-YOUR_ACCOUNT_ID
+Created bucket: smart-real-estate-vectors-<ACCOUNT_ID>
 Processing prop_001...
   Stored prop_001
 ...
-Ingested 17/17 properties into smart-real-estate-vectors-YOUR_ACCOUNT_ID
+Ingested 17/17 properties into smart-real-estate-vectors-<ACCOUNT_ID>
 ```
 
 ---
@@ -267,7 +297,7 @@ After creation, set the memory ID in your environment:
 export AGENTCORE_MEMORY_ID=<memory-id-from-output>
 ```
 
-Then redeploy the backend stack (Step 3) or update `agentcore.yaml` and run `agentcore deploy`.
+Then redeploy the backend stack (Step 3) or update `.bedrock_agentcore.yaml` and run `agentcore deploy`.
 
 ---
 
@@ -308,7 +338,8 @@ npx cdk deploy SmartRealEstateSearch \
 ```
 
 The AgentCore Runtime packages your agent code (Dockerfile + Python files)
-and deploys it as a managed container. No manual Lambda bundling or numpy
+and deploys it as a managed container. Configuration is read from
+`.bedrock_agentcore.yaml` (see Step 1b). No manual Lambda bundling or numpy
 platform wheels required.
 
 ---
@@ -347,6 +378,7 @@ All S3 buckets have `RemovalPolicy.DESTROY` and `auto_delete_objects=True`, so t
 | No walkability scores | Verify `WALKSCORE_API_KEY` was set when deploying the backend stack |
 | Frontend shows "demo mode" | Redeploy the backend stack (Step 3) — it writes `config.js` to the website bucket automatically |
 | `agentcore deploy` fails | Ensure Docker is running (AgentCore builds a container image). Check `backend/agentcore/Dockerfile` |
+| `agentcore` can't find config | Copy the template: `cp .bedrock_agentcore.yaml.template .bedrock_agentcore.yaml` and fill in your values (see Step 1b) |
 
 ---
 

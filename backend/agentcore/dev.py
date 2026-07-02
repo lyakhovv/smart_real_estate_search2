@@ -13,9 +13,6 @@ import argparse
 import os
 import sys
 
-# Ensure shared data modules are importable
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "mcp_server"))
-
 from strands import Agent
 from tools import ALL_TOOLS
 

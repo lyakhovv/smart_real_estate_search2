@@ -59,13 +59,26 @@ class WebsiteStack(Stack):
             ],
         )
 
-        # Deploy frontend files to S3 and invalidate CloudFront cache
+        # Deploy frontend files and docs to S3 and invalidate CloudFront cache
         s3deploy.BucketDeployment(
             self, "DeploySite",
-            sources=[s3deploy.Source.asset(os.path.join(_DIR, "..", "frontend"))],
+            sources=[
+                s3deploy.Source.asset(os.path.join(_DIR, "..", "frontend")),
+            ],
             destination_bucket=site_bucket,
             distribution=distribution,
             distribution_paths=["/*"],
+        )
+        s3deploy.BucketDeployment(
+            self, "DeployDocs",
+            sources=[
+                s3deploy.Source.asset(os.path.join(_DIR, "..", "docs")),
+            ],
+            destination_bucket=site_bucket,
+            destination_key_prefix="docs",
+            distribution=distribution,
+            distribution_paths=["/docs/*"],
+            prune=False,
         )
 
         # Outputs
